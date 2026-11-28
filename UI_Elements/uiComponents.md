@@ -57,12 +57,9 @@ Notes:
 
 | Component | Shows / does | Endpoint | Spec ref |
 | --- | --- | --- | --- |
-| Create host form | Username + password, no role field | `POST /api/admin/hosts` | AC-21 |
-| Disable host control | Disables a host account | `POST /api/admin/hosts/{hostId}/disable` | AC-21 |
-
-**Open gap:** there is no endpoint that lists hosts, so the UI can't show a list to
-pick from. Either add `GET /api/admin/hosts` to `SPEC.md` and `openapi.yaml`, or have
-admins disable a host by typing its ID.
+| Host list | Every host: username + Active / Disabled badge, ordered by username | `GET /api/admin/hosts` | AC-21 |
+| Create host form | Username + password, no role field; new host appears in the list | `POST /api/admin/hosts` | AC-21 |
+| Disable host control | Disable button on each active row in the host list, with a confirm step | `POST /api/admin/hosts/{hostId}/disable` | AC-21 |
 
 ## 6. Shared parts (no visible design)
 

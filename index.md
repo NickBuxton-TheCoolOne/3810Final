@@ -48,11 +48,16 @@ Scripts are strictly ordered, never edited after they ship; add a new numbered f
 
 | Status | Path | Purpose |
 | --- | --- | --- |
-| 📝 | `js/server.js` | Fastify bootstrap; `app.db` / `app.queue` wired, closed on shutdown — routes not yet registered |
+| 📝 | `js/server.js` | Fastify bootstrap; `app.db` / `app.queue` wired, closed on shutdown; registers the `auth`, `admin`, `leaderboard` and `matches` route plugins |
 | ✅ | `js/config/db.js` | Shared `mssql` connection pool (`getPool`, `closePool`) |
 | ✅ | `js/config/queue.js` | Redis connections and the `roundResolution` BullMQ queue |
-| 📝 | `js/api/` | Route plugins, controllers, RBAC hooks — no files yet |
-| 📝 | `js/TestingScripts/` | Jest unit, RBAC and OpenAPI contract tests — `healthz.test.js`, `roundResolutionWorker.test.js` so far |
+| ✅ | `js/api/auth.js` | Staff login route |
+| ✅ | `js/api/authHooks.js` | `authenticate` / `requireRole` RBAC preHandlers |
+| ✅ | `js/api/authTokens.js` | Session token signing and password hashing helpers |
+| ✅ | `js/api/admin.js` | Admin routes: `listHosts`, `createHost`, `disableHost` |
+| ✅ | `js/api/leaderboard.js` | All-time leaderboard route |
+| ✅ | `js/api/matches.js` | Match routes (create, join, start, state, bid, end, results) |
+| 📝 | `js/TestingScripts/` | Jest route, RBAC and worker tests — `admin`, `authHooks`, `healthz`, `matches`, `roundResolutionWorker` (`*.test.js`) |
 
 ## `UI_Elements/`
 

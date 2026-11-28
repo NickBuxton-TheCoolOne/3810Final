@@ -1,5 +1,8 @@
-// js/api/admin.js — Admin-only account routes (openapi.yaml: createHost).
+// js/api/admin.js — Admin-only account routes (openapi.yaml: listHosts, createHost,
+// disableHost).
 //
+//   GET  /api/admin/hosts   Admin: list every Host, active or disabled, by username
+//                           (AC-21). Admins are never listed.
 //   POST /api/admin/hosts   Admin: create a Host account (AC-21). The body has no role
 //                           field, so this can never create an Admin (AC-17).
 //   POST /api/admin/hosts/{hostId}/disable
@@ -30,6 +33,23 @@ const hostIdParams = {
 
 module.exports = async function adminRoutes(app) {
   const { sql } = app.db;
+
+  app.get('/api/admin/hosts', {
+    preHandler: [authenticate, requireRole('admin')],
+  }, async () => {
+    const pool = await app.db.getPool();
+    // Filtering on role keeps Admin accounts out of the list; disabled Hosts stay in.
+    const { recordset } = await pool.request()
+      .query(`SELECT staffAccountId, username, role, isActive FROM staffAccount
+              WHERE role = 'host'
+              ORDER BY username`);
+    return recordset.map((row) => ({
+      staffId: row.staffAccountId,
+      username: row.username,
+      role: row.role,
+      isActive: row.isActive,
+    }));
+  });
 
   app.post('/api/admin/hosts', {
     schema: { body: createHostBody },

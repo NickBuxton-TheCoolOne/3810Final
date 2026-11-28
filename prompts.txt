@@ -594,3 +594,30 @@ I saved the list to [UI_Elements/uiComponents.md](UI_Elements/uiComponents.md) a
 [2026-11-28T17:31:02.094Z] PROMPT
 Commit the working tree changes with a sensible message.
 
+[2026-11-28T17:31:22.065Z] RESPONSE SUMMARY
+I committed the changes on main as `f8939c3`, titled "Add UI component checklist." The commit has three files: - [UI_Elements/uiComponents.md](UI_Elements/uiComponents.md), the new checklist - [index.md](index.md), with the new entry for it - `prompts.txt` The message also notes the two open spec gaps: item lifetimes are counted in rounds, and there's no endpoint that lists hosts. Your working tree is now clean, and nothing has been pushed.
+
+----------------------------------------
+
+[2026-11-28T17:35:34.165Z] PROMPT
+Update spec.md
+
+[2026-11-28T17:38:11.659Z] RESPONSE SUMMARY
+I've added the host-list endpoint to the spec. Admins can now see every host and disable one from that list. They no longer have to type a host ID. The new route itself isn't built yet, and nothing is committed. - **[SPEC.md](SPEC.md):** - The version is now DRAFT v0.5. - The Admin row in §3 now says admins can "list, create and disable Host accounts". - AC-21 now covers listing hosts and names `GET /api/admin/hosts` as its endpoint. The list includes every host, active or disabled, but never admins. It is sorted by username, and hosts and players get `403`. - I added a resolved question, OQ-…
+
+----------------------------------------
+
+[2026-11-28T17:41:47.206Z] PROMPT
+Yes, build it
+
+[2026-11-28T17:44:07.935Z] RESPONSE SUMMARY
+The list-hosts route (`listHosts`) is built and all 110 tests pass, including 6 new ones. Nothing is committed yet. - **Route:** `GET /api/admin/hosts` in [admin.js](js/api/admin.js) is admin-only. It returns every host, active or disabled, ordered by username, in the same shape as create and disable host. Admin accounts never appear in the list. - **Tests:** the 6 new tests in [admin.test.js](js/TestingScripts/admin.test.js) cover: - 401 with no token, and 403 for a host or a player - the list of hosts, and an empty list when there are none - that the query skips admins, keeps disabled hosts…
+
+----------------------------------------
+
+[2026-11-28T17:46:02.732Z] PROMPT
+update server.js:6 and commit
+
+[2026-11-28T17:49:04.427Z] PROMPT
+update server.js:6 and commit
+

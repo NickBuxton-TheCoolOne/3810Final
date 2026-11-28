@@ -3,9 +3,9 @@
 /**
  * js/server.js — Fastify application bootstrap & plugin registration.
  *
- * STATUS: STUB. Wires up the pieces AGENTS.md §2 locks, but registers no routes:
- * SPEC.md and openapi.yaml define none yet, and §1 forbids inventing features.
- * Add route plugins under js/api/ and require them in buildApp() below.
+ * STATUS: STUB. Wires up the pieces AGENTS.md §2 locks and registers the `auth`,
+ * `admin`, `leaderboard` and `matches` route plugins from js/api/. Add new route
+ * plugins under js/api/ and require them in buildApp() below.
  */
 
 const path = require('path');

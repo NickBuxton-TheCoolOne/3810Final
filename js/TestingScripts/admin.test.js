@@ -24,7 +24,7 @@ const newHostId = '55555555-5555-4555-8555-555555555555';
 
 const roles = { [hostId]: 'host', [adminId]: 'admin' };
 
-// Fake SQL: the staff lookup is answered from `roles`; every other query takes the
+// Fake SQL: the auth hook's staff lookup is answered from `roles`; every other query takes the
 // next scripted result (an object, or an Error to throw).
 global.fakeSql = {
   results: [],
@@ -34,7 +34,7 @@ global.fakeSql = {
     const req = {
       input: jest.fn((name, type, value) => { inputs[name] = value; return req; }),
       query: jest.fn(async (text) => {
-        if (text.includes('FROM staffAccount')) {
+        if (text.includes('FROM staffAccount WHERE staffAccountId = @staffAccountId')) {
           const role = roles[inputs.staffAccountId];
           return { recordset: role ? [{ role, isActive: true }] : [] };
         }
@@ -66,6 +66,63 @@ afterAll(async () => {
 beforeEach(() => {
   global.fakeSql.results = [];
   global.fakeSql.queries = [];
+});
+
+describe('GET /api/admin/hosts', () => {
+  const list = (auth) => app.inject({
+    method: 'GET', url: '/api/admin/hosts', headers: auth ? { authorization: auth } : {},
+  });
+
+  test('401 without a token', async () => {
+    const res = await list(null);
+    expect(res.statusCode).toBe(401);
+    expect(global.fakeSql.queries).toHaveLength(0);
+  });
+
+  test('403 for a host', async () => {
+    const res = await list(staffToken(hostId));
+    expect(res.statusCode).toBe(403);
+    expect(global.fakeSql.queries).toHaveLength(0);
+  });
+
+  test('403 for a player', async () => {
+    const res = await list(playerToken());
+    expect(res.statusCode).toBe(403);
+    expect(global.fakeSql.queries).toHaveLength(0);
+  });
+
+  test('200 lists hosts, active and disabled, as StaffAccounts', async () => {
+    global.fakeSql.results.push({
+      recordset: [
+        { staffAccountId: newHostId, username: 'alpha', role: 'host', isActive: true },
+        { staffAccountId: hostId, username: 'bravo', role: 'host', isActive: false },
+      ],
+    });
+    const res = await list(staffToken(adminId));
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual([
+      { staffId: newHostId, username: 'alpha', role: 'host', isActive: true },
+      { staffId: hostId, username: 'bravo', role: 'host', isActive: false },
+    ]);
+  });
+
+  test('the query excludes admins and orders by username', async () => {
+    global.fakeSql.results.push({ recordset: [] });
+    await list(staffToken(adminId));
+
+    const [select] = global.fakeSql.queries;
+    expect(select.text).toMatch(/role = 'host'/);
+    expect(select.text).toMatch(/ORDER BY username/);
+    expect(select.text).not.toMatch(/isActive = 1/);
+  });
+
+  test('200 with an empty array when there are no hosts', async () => {
+    global.fakeSql.results.push({ recordset: [] });
+    const res = await list(staffToken(adminId));
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual([]);
+  });
 });
 
 describe('POST /api/admin/hosts', () => {

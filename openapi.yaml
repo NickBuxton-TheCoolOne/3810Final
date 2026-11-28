@@ -381,6 +381,27 @@ paths:
           $ref: '#/components/responses/Unauthorized'
 
   /api/admin/hosts:
+    get:
+      tags: [admin]
+      operationId: listHosts
+      summary: List Host accounts (Admin only)
+      description: >
+        AC-21. Returns every account with role `host`, active or disabled,
+        ordered by username. Admin accounts are never listed. Hosts and Players
+        get 403.
+      responses:
+        '200':
+          description: All Host accounts.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StaffAccount'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     post:
       tags: [admin]
       operationId: createHost

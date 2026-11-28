@@ -1,6 +1,6 @@
 # SPEC.md — Scope, User Stories & Acceptance Criteria
 
-> **STATUS: DRAFT v0.4 — requirements written; no open questions.**
+> **STATUS: DRAFT v0.5 — requirements written; no open questions.**
 > Per `AGENTS.md` §1 this file is the single source of truth. Nothing outside it may
 > be designed or built. Values marked *(default)* are assumptions agreed in the
 > requirements interview and can be tuned without changing the design.
@@ -86,7 +86,7 @@ match's state, items, bids or players. Queue jobs and Redis keys are namespaced 
 | --- | --- | --- | --- |
 | **Player** | Nickname + join code → match-scoped session token | View its own match's state; place bids in its own match; view the results of its own match; view the leaderboard | Create, start or end matches; see sealed bids before a round resolves; act in any other match |
 | **Host** | Login (account created by an Admin) | Create matches; start matches it owns; view state and results of matches it owns; view the leaderboard | Bid; act on another host's match; manage accounts |
-| **Admin** | Login. Reserved for developers and code owners: Admin accounts are created only by a seed script or migration that a developer runs, never through the API or UI. | Everything a Host may do, on any match; end any match early; create and disable Host accounts | Bid; be created, granted or promoted through the app |
+| **Admin** | Login. Reserved for developers and code owners: Admin accounts are created only by a seed script or migration that a developer runs, never through the API or UI. | Everything a Host may do, on any match; end any match early; list, create and disable Host accounts | Bid; be created, granted or promoted through the app |
 
 Every row is covered by a test in `js/TestingScripts/`.
 
@@ -189,7 +189,7 @@ are built.
 | AC-18 | US-11 | The results show every player ranked by final score, with the winner marked and each player's gap behind the winner (the winner's gap is 0, and players tied for first are all marked winners). Each row also shows items won and total coins spent. | `GET /api/matches/{matchId}/results` |
 | AC-19 | US-11 | The results include each player's score after every round, from round 0 (score 0) to the final round. The last value equals the player's final score, and each step up equals the `pointValue` of an item they won in that round. | same |
 | AC-20 | US-11 | The results screen draws a line graph of score against round number, one line per player labelled with their nickname, next to the final scoreboard. It is drawn with plain SVG or canvas in `UI_Elements/`, since `AGENTS.md` §2 allows no chart library. Only players of that match, and its host or an admin, can view it. | UI test + `GET /api/matches/{matchId}/results` |
-| AC-21 | US-10 | An admin can create a Host account and disable it. The create request has no role field, so it always makes a Host. A disabled Host cannot log in, and its existing tokens stop working. Hosts and players get `403`. | `POST /api/admin/hosts`, `POST /api/admin/hosts/{hostId}/disable` |
+| AC-21 | US-10 | An admin can list Host accounts, create one, and disable it. The list returns every Host (never Admins) with its ID, username and whether it is active, ordered by username. The create request has no role field, so it always makes a Host. A disabled Host cannot log in, and its existing tokens stop working. Hosts and players get `403`. | `GET /api/admin/hosts`, `POST /api/admin/hosts`, `POST /api/admin/hosts/{hostId}/disable` |
 
 ## 7. Non-Functional Requirements
 
@@ -221,6 +221,8 @@ None open.
   per-match results, so repeated names don't merge (§4).
 - Admin is reserved for developers and code owners, and is seeded, never created in
   the app (§3).
+- **OQ-5:** admins need to see hosts to disable one, so `GET /api/admin/hosts`
+  lists them (AC-21) instead of making admins type a host ID.
 
 ---
 
