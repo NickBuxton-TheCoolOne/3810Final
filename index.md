@@ -58,7 +58,8 @@ Scripts are strictly ordered, never edited after they ship; add a new numbered f
 
 | Status | Path | Purpose |
 | --- | --- | --- |
-| 📝 | `UI_Elements/` | Vanilla HTML/CSS/JS views + polling client — no files yet |
+| 📝 | `UI_Elements/` | Vanilla HTML/CSS/JS views + polling client — no code yet |
+| 📝 | `UI_Elements/uiComponents.md` | Checklist of required UI components per screen, mapped to spec ACs |
 
 ## `prompts/`
 
