@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bidwars — All-time leaderboard</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/screens.css">
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <a class="app-header__brand" href="index.html"><span class="app-header__logo"></span><span class="app-header__name">Bidwars</span></a>
+      <span class="app-header__spacer"></span>
+      <div class="app-header__group" id="actions"></div>
+    </header>
+    <main class="app-main">
+      <div class="narrow">
+        <div>
+          <h1 class="page-title">All-time leaderboard</h1>
+          <p class="page-subtitle">Every player's result from every finished match. The same nickname can appear more than once.</p>
+        </div>
+        <div class="list" id="rows"></div>
+        <p class="empty-note" id="message" hidden></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="scripts/components.js"></script>
+  <script src="scripts/api.js"></script>
+  <script>
+    (function () {
+      const ui = window.bidwarsUi;
+      const api = window.bidwarsApi;
+      const $ = (id) => document.getElementById(id);
+
+      const back = document.createElement('a');
+      back.className = 'button button--secondary';
+      back.textContent = 'Back';
+      back.href = '#';
+      back.addEventListener('click', (event) => { event.preventDefault(); history.length > 1 ? history.back() : (location.href = 'index.html'); });
+      $('actions').append(back);
+
+      function showMessage(text) {
+        $('message').textContent = text;
+        $('message').hidden = false;
+      }
+
+      // Any valid token may read the leaderboard (AC-14).
+      const token = api.anyToken();
+      if (!token) {
+        showMessage('Join a match or sign in as staff to see the leaderboard.');
+        return;
+      }
+
+      api.apiRequest('/api/leaderboard?limit=50', { token })
+        .then((data) => {
+          // openapi.yaml returns { entries, total, limit, offset }; accept a bare array too.
+          const entries = Array.isArray(data) ? data : (data.entries || []);
+          if (!entries.length) return showMessage('No finished matches yet.');
+          $('rows').replaceChildren(...entries.map((entry, i) => ui.leaderboardRow(entry, { rank: i + 1 })));
+        })
+        .catch((error) => showMessage(error.status === 401 ? 'Your session has expired.' : error.message || 'Could not load the leaderboard.'));
+    }());
+  </script>
+</body>
+</html>

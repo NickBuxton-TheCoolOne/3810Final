@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bidwars — Staff sign in</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/screens.css">
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <a class="app-header__brand" href="index.html"><span class="app-header__logo"></span><span class="app-header__name">Bidwars</span></a>
+      <span class="app-header__spacer"></span>
+      <a class="link" href="index.html">Join as a player</a>
+    </header>
+    <main class="center-page">
+      <form class="form-card" id="loginForm" novalidate>
+        <h1 class="form-card__title">Staff sign in</h1>
+        <p class="form-card__subtitle">For hosts and admins.</p>
+        <div class="list" id="fields" style="gap: var(--spacing-md)"></div>
+        <p class="form-card__error" id="formError" role="alert"></p>
+        <div id="submit"></div>
+      </form>
+    </main>
+  </div>
+
+  <script src="scripts/components.js"></script>
+  <script src="scripts/api.js"></script>
+  <script>
+    (function () {
+      const ui = window.bidwarsUi;
+      const api = window.bidwarsApi;
+
+      const homeFor = (role) => (role === 'admin' ? 'admin.html' : 'createMatch.html');
+      const existing = api.getStaffSession();
+      if (existing && api.queryParam('switch') === null) {
+        window.location.replace(homeFor(existing.staff.role));
+        return;
+      }
+
+      const userField = ui.textInput({ label: 'Username', name: 'username', autocomplete: 'username', maxLength: 50 });
+      const passField = ui.textInput({ label: 'Password', name: 'password', type: 'password', autocomplete: 'current-password', maxLength: 200 });
+      document.getElementById('fields').append(userField, passField);
+      const signIn = ui.button({ label: 'Sign in', size: 'large', type: 'submit' });
+      document.getElementById('submit').append(signIn);
+      const formError = document.getElementById('formError');
+      userField.input.focus();
+
+      document.getElementById('loginForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        formError.textContent = '';
+        const username = userField.input.value.trim();
+        const password = passField.input.value;
+        if (!username || !password) { formError.textContent = 'Enter your username and password.'; return; }
+        signIn.disabled = true;
+        try {
+          const result = await api.apiRequest('/api/auth/login', { method: 'POST', body: { username, password } });
+          api.setStaffSession({ token: result.token, staff: result.staff });
+          window.location.href = homeFor(result.staff.role);
+        } catch (error) {
+          // Disabled accounts get the same 401 as a wrong password (AC-17).
+          formError.textContent = error.status === 401
+            ? 'Wrong username or password, or the account is disabled.'
+            : error.message || 'Could not sign in.';
+          signIn.disabled = false;
+        }
+      });
+    }());
+  </script>
+</body>
+</html>

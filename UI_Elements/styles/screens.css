@@ -1,0 +1,110 @@
+/*
+ * screens.css — page layouts for the Bidwars screens (Figma "Screens" page).
+ * Components themselves are styled in components.css; this file only places them.
+ */
+
+[hidden] { display: none !important; }
+
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+
+/* ---------- Header ---------- */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+  padding: var(--spacing-lg) var(--spacing-xl);
+}
+.app-header__brand { display: flex; align-items: center; gap: var(--spacing-sm); color: inherit; text-decoration: none; }
+.app-header__logo { width: 28px; height: 28px; border-radius: var(--radius-sm); background: var(--color-bg-accent); }
+.app-header__name { font: 600 18px/24px var(--font-family); }
+.app-header__spacer { flex: 1; }
+.app-header__group { display: flex; align-items: center; gap: var(--spacing-sm); flex-wrap: wrap; }
+
+.app-main { flex: 1; display: flex; flex-direction: column; gap: var(--spacing-lg); padding: 0 var(--spacing-xl) var(--spacing-2xl); }
+
+/* ---------- Centered card pages (join, sign-in, create match, waiting) ---------- */
+.center-page { flex: 1; display: grid; place-items: center; padding: var(--spacing-xl); }
+.form-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  width: 420px;
+  max-width: 100%;
+  padding: var(--spacing-xl);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-surface);
+}
+.form-card__title { margin: 0; font: 700 32px/40px var(--font-family); letter-spacing: -0.5px; }
+.form-card__subtitle { margin: calc(-1 * var(--spacing-md)) 0 0; color: var(--color-text-secondary); }
+.form-card .text-input { width: 100%; }
+.form-card .button { width: 100%; }
+.form-card__error { margin: 0; color: var(--color-text-danger); font: 600 14px/20px var(--font-family); }
+.form-card__error:empty { display: none; }
+.form-card__links { display: flex; justify-content: center; gap: var(--spacing-md); flex-wrap: wrap; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md); }
+.link { color: var(--color-text-accent); font: 600 14px/20px var(--font-family); text-decoration: none; }
+.link:hover { text-decoration: underline; }
+
+.waiting { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-lg); text-align: center; }
+.waiting__title { margin: 0; font: 700 32px/40px var(--font-family); }
+.waiting__dots::after { content: ''; animation: dots 1.5s steps(4) infinite; }
+@keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+
+.chip-list { display: flex; flex-wrap: wrap; gap: var(--spacing-xs); justify-content: center; }
+
+/* ---------- Panels ---------- */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-surface);
+}
+.panel__header { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-sm); }
+.panel__title { margin: 0; font: 600 18px/24px var(--font-family); }
+.panel__note { margin: 0; color: var(--color-text-muted); font: 400 14px/20px var(--font-family); }
+.section-title { display: flex; align-items: center; gap: var(--spacing-sm); margin: 0; font: 600 24px/32px var(--font-family); }
+.section-title__note { font: 400 14px/20px var(--font-family); color: var(--color-text-muted); }
+.empty-note { color: var(--color-text-muted); font: 400 16px/24px var(--font-family); }
+
+/* ---------- Host lobby ---------- */
+.lobby { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: var(--spacing-2xl); align-items: center; }
+.lobby__code { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-md); }
+.lobby__settings { color: var(--color-text-secondary); }
+.lobby .chip-list { justify-content: flex-start; }
+
+/* ---------- Central display ---------- */
+.display { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--spacing-lg); align-items: start; }
+.display__items { display: flex; flex-direction: column; gap: var(--spacing-md); }
+.item-grid { display: flex; flex-wrap: wrap; gap: var(--spacing-md); }
+.display__side { display: flex; flex-direction: column; gap: var(--spacing-lg); }
+.display__side .winner-reveal { width: 100%; }
+.display__side .standings-row { width: 100%; }
+
+/* ---------- Player screen ---------- */
+.play { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--spacing-lg); align-items: start; }
+.play__items { display: flex; flex-direction: column; gap: var(--spacing-md); }
+.play__side { display: flex; flex-direction: column; gap: var(--spacing-md); }
+.my-bid { display: flex; align-items: center; gap: var(--spacing-sm); padding: var(--spacing-sm) var(--spacing-md); border-radius: var(--radius-md); background: var(--color-bg-raised); }
+.my-bid__points { font: 700 18px/24px var(--font-family); color: var(--color-text-coin); }
+.my-bid__total { flex: 1; color: var(--color-text-secondary); font: 400 14px/20px var(--font-family); }
+
+/* ---------- Results / leaderboard / admin ---------- */
+.results { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--spacing-lg); align-items: start; }
+.page-title { margin: 0; font: 700 32px/40px var(--font-family); letter-spacing: -0.5px; }
+.page-subtitle { margin: var(--spacing-2xs) 0 0; color: var(--color-text-secondary); }
+.list { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.list .leaderboard-row, .list .host-row { width: 100%; }
+.narrow { width: 720px; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: var(--spacing-lg); }
+.admin { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--spacing-lg); align-items: start; }
+
+@media (max-width: 1000px) {
+  .lobby, .display, .play, .results, .admin { grid-template-columns: 1fr; }
+  .app-header, .app-main { padding-left: var(--spacing-md); padding-right: var(--spacing-md); }
+  .bid-row { flex-wrap: wrap; }
+  .timer { width: 200px; }
+}

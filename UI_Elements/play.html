@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bidwars — Player</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/screens.css">
+</head>
+<body>
+  <div class="app">
+    <div id="banner"></div>
+    <header class="app-header">
+      <a class="app-header__brand" href="index.html"><span class="app-header__logo"></span><span class="app-header__name">Bidwars</span></a>
+      <span id="meChip"></span>
+      <span class="app-header__spacer"></span>
+      <div class="app-header__group" id="hud" hidden></div>
+    </header>
+
+    <!-- Lobby: waiting room (US-6) -->
+    <main class="center-page" id="waitingView" hidden>
+      <div class="waiting">
+        <h1 class="waiting__title">Waiting for host<span class="waiting__dots"></span></h1>
+        <p class="page-subtitle" id="waitingCount"></p>
+        <div class="chip-list" id="waitingPlayers"></div>
+      </div>
+    </main>
+
+    <!-- Running: bidding screen -->
+    <main class="app-main" id="playView" hidden>
+      <div class="play">
+        <section class="play__items">
+          <h1 class="section-title">Bid on items <span class="section-title__note">Bids are sealed until the round ends</span></h1>
+          <div class="play__items" id="bidRows"></div>
+          <p class="empty-note" id="noItems" hidden>No items yet. One appears every round.</p>
+        </section>
+        <aside class="play__side">
+          <section class="panel">
+            <h2 class="panel__title">My current bids</h2>
+            <div class="list" id="myBids"></div>
+            <p class="panel__note" id="noMyBids">You haven't bid on anything open.</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Token no longer valid -->
+    <main class="center-page" id="lostView" hidden>
+      <div class="form-card">
+        <h1 class="form-card__title">You're not in a match</h1>
+        <p class="form-card__subtitle" id="lostMessage">Join a match to play.</p>
+        <a class="button button--primary button--large" href="index.html">Join a match</a>
+      </div>
+    </main>
+  </div>
+
+  <script src="scripts/components.js"></script>
+  <script src="scripts/api.js"></script>
+  <script src="scripts/playPage.js"></script>
+</body>
+</html>

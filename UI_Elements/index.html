@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bidwars — Join a match</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/screens.css">
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <a class="app-header__brand" href="index.html"><span class="app-header__logo"></span><span class="app-header__name">Bidwars</span></a>
+      <span class="app-header__spacer"></span>
+      <a class="link" href="staffLogin.html">Staff sign in</a>
+    </header>
+    <main class="center-page">
+      <form class="form-card" id="joinForm" novalidate>
+        <h1 class="form-card__title">Join a match</h1>
+        <p class="form-card__subtitle">Enter the code on the big screen and pick a nickname.</p>
+        <div id="fields"></div>
+        <p class="form-card__error" id="formError" role="alert"></p>
+        <div id="submit"></div>
+      </form>
+    </main>
+  </div>
+
+  <script src="scripts/components.js"></script>
+  <script src="scripts/api.js"></script>
+  <script>
+    (function () {
+      const ui = window.bidwarsUi;
+      const api = window.bidwarsApi;
+
+      const codeField = ui.textInput({ label: 'Join code', name: 'joinCode', placeholder: 'e.g. K7QX2P', maxLength: 12, autocomplete: 'off' });
+      const nicknameField = ui.textInput({ label: 'Nickname', name: 'nickname', placeholder: 'Pick a nickname', helper: 'Shown to everyone in the match', maxLength: 20, autocomplete: 'nickname' });
+      codeField.input.style.textTransform = 'uppercase';
+      const fields = document.getElementById('fields');
+      fields.className = 'list';
+      fields.style.gap = 'var(--spacing-md)';
+      fields.append(codeField, nicknameField);
+      const joinButton = ui.button({ label: 'Join match', size: 'large', type: 'submit' });
+      document.getElementById('submit').append(joinButton);
+      const formError = document.getElementById('formError');
+
+      const prefill = api.queryParam('code');
+      if (prefill) codeField.input.value = prefill;
+      (prefill ? nicknameField : codeField).input.focus();
+
+      // Separate messages per failure (AC-11).
+      const messages = {
+        JOIN_CODE_NOT_FOUND: [codeField, 'No open match has that code. Check the big screen.'],
+        NICKNAME_TAKEN: [nicknameField, 'That nickname is already taken in this match.'],
+        MATCH_FULL: [codeField, 'That match is full.'],
+        MATCH_NOT_IN_LOBBY: [codeField, 'That match has already started.'],
+      };
+
+      document.getElementById('joinForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        ui.setInputError(codeField, '');
+        ui.setInputError(nicknameField, '');
+        formError.textContent = '';
+        const joinCode = codeField.input.value.trim().toUpperCase();
+        const nickname = nicknameField.input.value.trim();
+        if (!joinCode) return ui.setInputError(codeField, 'Enter the join code.');
+        if (!nickname) return ui.setInputError(nicknameField, 'Pick a nickname.');
+
+        joinButton.disabled = true;
+        try {
+          const joined = await api.apiRequest('/api/matches/join', { method: 'POST', body: { joinCode, nickname } });
+          api.setPlayerSession({ token: joined.token, matchId: joined.matchId, playerId: joined.playerId, nickname: joined.nickname });
+          window.location.href = 'play.html';
+        } catch (error) {
+          const known = messages[error.code];
+          if (known) ui.setInputError(known[0], known[1]);
+          else if (error.status === 400) formError.textContent = 'Check the code and nickname (nickname: up to 20 characters).';
+          else formError.textContent = error.message || 'Could not join. Try again.';
+          joinButton.disabled = false;
+        }
+      });
+    }());
+  </script>
+</body>
+</html>

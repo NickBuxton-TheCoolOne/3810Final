@@ -777,3 +777,35 @@ I've added all 18 components from the Figma file to `UI_Elements/`, plus the sco
 [2026-11-29T02:03:19.676Z] PROMPT
 commit and push
 
+[2026-11-29T02:03:48.593Z] RESPONSE SUMMARY
+Both commits are pushed to `main` on GitHub: - **`a4b46ba` — Name the game Bidwars in docs, contract and package:** the name change in README, SPEC, AGENTS, `openapi.yaml`, `package.json` and the system prompt. - **`187eea7` — Add UI components built from the Figma designs:** the new files in `UI_Elements/`, the `index.md` update, `.claude/launch.json` for the gallery server, and your `prompts.txt` log. Earlier commits included `prompts.txt` too, so I added it here. The push also sent `02ca9e0` (the listHosts admin route), which you had committed but not yet pushed. GitHub had stopped at `548…
+
+----------------------------------------
+
+[2026-11-29T02:05:17.948Z] PROMPT
+What else needs to be changed or implemented before I can test the game myself?
+
+[2026-11-29T02:06:25.346Z] RESPONSE SUMMARY
+To test the game you need the actual screens (pages) and one admin account. The server side is ready. I checked: - All 7 API route groups exist and all 110 tests pass. - Your `.env` has no placeholder values left. - SQL Server is reachable, with all 7 tables migrated. - Redis answers. - The server already serves `UI_Elements/` at `/`. ## What still has to be built There are components, but no pages that use them. Opening http://localhost:3000/ today gives a 404, because there's no `index.html`. The missing pieces, all from section 3 onward of [uiComponents.md](UI_Elements/uiComponents.md): 1.…
+
+----------------------------------------
+
+[2026-11-29T02:12:08.287Z] PROMPT
+Yes, build them
+
+[2026-11-29T02:20:06.314Z] RESPONSE SUMMARY
+All the game screens are built in `UI_Elements/`, and the server is running at http://localhost:3000. I haven't played a real match end to end: creating the test admin account I needed was blocked (it would leave a permanent admin in your database), so that step is yours. ## Pages | Page | What it does | | --- | --- | | [index.html](UI_Elements/index.html) | Player join. Shows a separate error for wrong code, nickname taken, match full, or match already started. | | [play.html](UI_Elements/play.html) | Player screen: waiting room, then bid rows, my-bids panel, coin and score animations, won/l…
+
+----------------------------------------
+
+[2026-11-29T02:24:12.316Z] PROMPT
+Yes, fix it
+
+[2026-11-29T02:25:46.977Z] RESPONSE SUMMARY
+The leaderboard route now does what `openapi.yaml` says, and all 126 tests pass, 16 of them new. **What changed in [js/api/leaderboard.js](js/api/leaderboard.js):** - **Login required:** you need a valid player, host or admin token. Without one you get a 401, and a disabled host is refused. - **Paging:** `limit` (1–100, default 50) and `offset` (0 or more). Values outside those ranges get a 400. - **Response:** `{ entries, total, limit, offset }`. Each entry has `nickname`, `score`, `matchId` and `finishedAt`. - **Sort order:** highest score first, then the earliest finish. Entries that tie e…
+
+----------------------------------------
+
+[2026-11-29T02:27:45.102Z] PROMPT
+Commit the working tree changes with a sensible message.
+

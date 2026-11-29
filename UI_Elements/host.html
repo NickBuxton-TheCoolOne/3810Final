@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bidwars — Host</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/screens.css">
+</head>
+<body>
+  <div class="app">
+    <div id="banner"></div>
+    <header class="app-header">
+      <a class="app-header__brand" href="index.html"><span class="app-header__logo"></span><span class="app-header__name">Bidwars</span></a>
+      <span id="codeBadge"></span>
+      <span class="app-header__spacer"></span>
+      <div class="app-header__group" id="hud" hidden></div>
+      <div class="app-header__group" id="staffInfo"></div>
+    </header>
+
+    <!-- Lobby (AC-13) -->
+    <main class="app-main" id="lobbyView" hidden>
+      <div class="lobby">
+        <div class="lobby__code">
+          <div id="joinCode"></div>
+          <p class="lobby__settings" id="settingsLine"></p>
+        </div>
+        <section class="panel">
+          <div class="panel__header">
+            <h2 class="section-title">Players</h2>
+            <span id="playerCount"></span>
+          </div>
+          <div class="chip-list" id="lobbyPlayers"></div>
+          <p class="empty-note" id="noPlayers">Nobody has joined yet.</p>
+          <div id="startSlot"></div>
+          <p class="panel__note">Start turns on once 2 or more players have joined.</p>
+        </section>
+      </div>
+    </main>
+
+    <!-- Central display (running) -->
+    <main class="app-main" id="displayView" hidden>
+      <div class="display">
+        <section class="display__items">
+          <h1 class="section-title">Open items <span id="openCount"></span></h1>
+          <div class="item-grid" id="itemGrid"></div>
+          <p class="empty-note" id="noItems" hidden>The first item appears when round 1 starts.</p>
+        </section>
+        <aside class="display__side">
+          <div id="revealSlot"></div>
+          <section class="panel">
+            <h2 class="panel__title">Standings</h2>
+            <div id="standings"></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <main class="center-page" id="errorView" hidden>
+      <div class="form-card">
+        <h1 class="form-card__title">Can't open this match</h1>
+        <p class="form-card__subtitle" id="errorMessage"></p>
+        <a class="button button--primary button--large" href="createMatch.html">Create a match</a>
+      </div>
+    </main>
+  </div>
+
+  <script src="scripts/components.js"></script>
+  <script src="scripts/api.js"></script>
+  <script src="scripts/staffHeader.js"></script>
+  <script src="scripts/hostPage.js"></script>
+</body>
+</html>

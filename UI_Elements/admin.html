@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bidwars — Admin hosts</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/screens.css">
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <a class="app-header__brand" href="index.html"><span class="app-header__logo"></span><span class="app-header__name">Bidwars</span></a>
+      <span class="app-header__spacer"></span>
+      <div class="app-header__group" id="staffInfo"></div>
+    </header>
+    <main class="app-main">
+      <div>
+        <h1 class="page-title">Hosts</h1>
+        <p class="page-subtitle">Admins are added by a developer seed script, not here.</p>
+      </div>
+      <div class="admin">
+        <section class="list" id="hostList"></section>
+        <form class="panel" id="createForm" novalidate>
+          <h2 class="panel__title">Create host</h2>
+          <div class="list" id="fields" style="gap: var(--spacing-md)"></div>
+          <p class="form-card__error" id="formError" role="alert"></p>
+          <div id="submit"></div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script src="scripts/components.js"></script>
+  <script src="scripts/api.js"></script>
+  <script src="scripts/staffHeader.js"></script>
+  <script>
+    (function () {
+      const ui = window.bidwarsUi;
+      const api = window.bidwarsApi;
+      const $ = (id) => document.getElementById(id);
+      const staff = window.bidwarsStaffHeader($('staffInfo'), { requireRole: 'admin' });
+      if (!staff) return;
+
+      async function loadHosts() {
+        try {
+          const hosts = await api.apiRequest('/api/admin/hosts', { token: staff.token });
+          const list = Array.isArray(hosts) ? hosts : (hosts.hosts || []);
+          if (!list.length) {
+            const note = document.createElement('p');
+            note.className = 'empty-note';
+            note.textContent = 'No hosts yet. Create one to run matches.';
+            $('hostList').replaceChildren(note);
+            return;
+          }
+          $('hostList').replaceChildren(...list.map((host) => ui.hostRow(host, { onDisable: disableHost })));
+        } catch (error) {
+          ui.showToast({ tone: 'error', title: 'Could not load hosts', message: error.message });
+        }
+      }
+
+      // Disable with a confirm step (AC-21).
+      async function disableHost(host) {
+        const ok = await ui.confirmDialog({
+          title: 'Disable ' + host.username + '?',
+          message: 'They can no longer sign in, and their current sessions stop working.',
+          confirmLabel: 'Disable host',
+        });
+        if (!ok) return;
+        try {
+          await api.apiRequest('/api/admin/hosts/' + encodeURIComponent(host.staffId) + '/disable', { method: 'POST', token: staff.token });
+          ui.showToast({ tone: 'info', title: host.username + ' disabled' });
+          loadHosts();
+        } catch (error) {
+          ui.showToast({ tone: 'error', title: 'Could not disable host', message: error.message });
+        }
+      }
+
+      // Create host: username + password, no role field (AC-21).
+      const userField = ui.textInput({ label: 'Username', name: 'username', helper: '3 to 50 characters', maxLength: 50, autocomplete: 'off' });
+      const passField = ui.textInput({ label: 'Password', name: 'password', type: 'password', helper: 'At least 8 characters', maxLength: 200, autocomplete: 'new-password' });
+      $('fields').append(userField, passField);
+      const createButton = ui.button({ label: 'Create host', type: 'submit' });
+      $('submit').append(createButton);
+
+      $('createForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        $('formError').textContent = '';
+        const username = userField.input.value.trim();
+        const password = passField.input.value;
+        ui.setInputError(userField, username.length >= 3 ? '' : 'At least 3 characters');
+        ui.setInputError(passField, password.length >= 8 ? '' : 'At least 8 characters');
+        if (username.length < 3 || password.length < 8) return;
+        createButton.disabled = true;
+        try {
+          await api.apiRequest('/api/admin/hosts', { method: 'POST', token: staff.token, body: { username, password } });
+          userField.input.value = '';
+          passField.input.value = '';
+          ui.showToast({ tone: 'success', title: username + ' created', message: 'They can sign in on the staff page now.' });
+          loadHosts();
+        } catch (error) {
+          if (error.code === 'USERNAME_TAKEN') ui.setInputError(userField, 'That username is already taken.');
+          else $('formError').textContent = error.message || 'Could not create the host.';
+        } finally {
+          createButton.disabled = false;
+        }
+      });
+
+      loadHosts();
+    }());
+  </script>
+</body>
+</html>

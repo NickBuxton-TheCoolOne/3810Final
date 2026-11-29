@@ -57,19 +57,29 @@ Scripts are strictly ordered, never edited after they ship; add a new numbered f
 | ✅ | `js/api/admin.js` | Admin routes: `listHosts`, `createHost`, `disableHost` |
 | ✅ | `js/api/leaderboard.js` | All-time leaderboard route |
 | ✅ | `js/api/matches.js` | Match routes (create, join, start, state, bid, end, results) |
-| 📝 | `js/TestingScripts/` | Jest route, RBAC and worker tests — `admin`, `authHooks`, `healthz`, `matches`, `roundResolutionWorker` (`*.test.js`) |
+| 📝 | `js/TestingScripts/` | Jest route, RBAC and worker tests — `admin`, `authHooks`, `healthz`, `leaderboard`, `matches`, `roundResolutionWorker` (`*.test.js`) |
 
 ## `UI_Elements/`
 
 | Status | Path | Purpose |
 | --- | --- | --- |
-| 📝 | `UI_Elements/` | Vanilla HTML/CSS/JS views + polling client — components done; screens and polling client not yet built |
+| ✅ | `UI_Elements/` | Vanilla HTML/CSS/JS views + polling client, served by Fastify at `/` |
+| ✅ | `UI_Elements/index.html` | Player join form (AC-11) |
+| ✅ | `UI_Elements/play.html` | Player screen: waiting room → bidding → results (`scripts/playPage.js`) |
+| ✅ | `UI_Elements/staffLogin.html` | Staff sign-in for hosts and admins (AC-17) |
+| ✅ | `UI_Elements/createMatch.html` | Create-match form (AC-13) |
+| ✅ | `UI_Elements/host.html` | Host lobby → central display → results (`scripts/hostPage.js`) |
+| ✅ | `UI_Elements/results.html` | Final scoreboard + score graph (AC-18 to AC-20) |
+| ✅ | `UI_Elements/leaderboard.html` | All-time leaderboard (AC-14) |
+| ✅ | `UI_Elements/admin.html` | Host list, create and disable (AC-21) |
+| ✅ | `UI_Elements/scripts/api.js` | REST client, per-tab player/staff sessions, `/state` poller with server-clock offset |
+| ✅ | `UI_Elements/scripts/staffHeader.js` | Shared staff header (role badge, links, sign out) |
+| ✅ | `UI_Elements/styles/screens.css` | Page layouts for the screens |
 | 📝 | `UI_Elements/uiComponents.md` | Checklist of required UI components per screen, mapped to spec ACs |
 | ✅ | `UI_Elements/styles/tokens.css` | Design tokens copied from the Figma file (colours, spacing, radius, effects, text-style classes) |
 | ✅ | `UI_Elements/styles/components.css` | Styles for every Figma component and its variants |
 | ✅ | `UI_Elements/scripts/components.js` | DOM builders for each component (`window.bidwarsUi`); pure bid/timer helpers are also `module.exports` for Jest |
-| ✅ | `UI_Elements/componentGallery.html` | Dev page rendering every component with sample data (served by the `uiGallery` entry in `.claude/launch.json`) |
-| ⬜ | `UI_Elements/*.html` screens, polling client | Not yet created |
+| ✅ | `UI_Elements/componentGallery.html` | Dev page rendering every component with sample data (served by the `uiGallery` entry in `.claude/launch.json`, or at `/componentGallery.html` on the app server) |
 
 ## `prompts/`
 

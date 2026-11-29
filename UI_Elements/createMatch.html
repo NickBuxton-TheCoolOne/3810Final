@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bidwars — Create a match</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/screens.css">
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <a class="app-header__brand" href="index.html"><span class="app-header__logo"></span><span class="app-header__name">Bidwars</span></a>
+      <span class="app-header__spacer"></span>
+      <div class="app-header__group" id="staffInfo"></div>
+    </header>
+    <main class="center-page">
+      <form class="form-card" id="createForm" novalidate>
+        <h1 class="form-card__title">Create a match</h1>
+        <p class="form-card__subtitle">Players join with the code you get next.</p>
+        <div class="form-grid" id="fields"></div>
+        <p class="form-card__error" id="formError" role="alert"></p>
+        <div id="submit"></div>
+      </form>
+    </main>
+  </div>
+
+  <script src="scripts/components.js"></script>
+  <script src="scripts/api.js"></script>
+  <script src="scripts/staffHeader.js"></script>
+  <script>
+    (function () {
+      const ui = window.bidwarsUi;
+      const api = window.bidwarsApi;
+      const staff = window.bidwarsStaffHeader(document.getElementById('staffInfo'));
+      if (!staff) return;
+
+      // Defaults are SPEC.md's (also the openapi.yaml CreateMatchRequest defaults).
+      const fieldSpecs = [
+        { name: 'durationMinutes', label: 'Duration (minutes)', value: '3', helper: 'Rounds are 7 seconds' },
+        { name: 'maxPlayers', label: 'Max players', value: '8', helper: '2 to 8' },
+        { name: 'startingCoins', label: 'Starting coins', value: '25' },
+        { name: 'roundCoinIncome', label: 'Coins per round', value: '5' },
+      ];
+      const fields = {};
+      for (const spec of fieldSpecs) {
+        const field = ui.textInput({ label: spec.label, name: spec.name, type: 'number', value: spec.value, helper: spec.helper || '' });
+        field.input.min = '0';
+        field.input.step = spec.name === 'durationMinutes' ? '0.5' : '1';
+        fields[spec.name] = field;
+        document.getElementById('fields').append(field);
+      }
+      const createButton = ui.button({ label: 'Create match', size: 'large', type: 'submit' });
+      document.getElementById('submit').append(createButton);
+      const formError = document.getElementById('formError');
+
+      function readInt(name, min, max, message) {
+        const raw = Number(fields[name].input.value);
+        const ok = Number.isFinite(raw) && raw >= min && raw <= max && (name === 'durationMinutes' || Number.isInteger(raw));
+        ui.setInputError(fields[name], ok ? '' : message);
+        return ok ? raw : null;
+      }
+
+      document.getElementById('createForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        formError.textContent = '';
+        const minutes = readInt('durationMinutes', 0.5, 30, 'Between 0.5 and 30 minutes');
+        const maxPlayers = readInt('maxPlayers', 2, 8, 'Between 2 and 8');
+        const startingCoins = readInt('startingCoins', 0, 100000, 'A whole number, 0 or more');
+        const roundCoinIncome = readInt('roundCoinIncome', 0, 100000, 'A whole number, 0 or more');
+        if ([minutes, maxPlayers, startingCoins, roundCoinIncome].includes(null)) return;
+
+        createButton.disabled = true;
+        try {
+          const match = await api.apiRequest('/api/matches', {
+            method: 'POST',
+            token: staff.token,
+            body: { durationSeconds: Math.round(minutes * 60), maxPlayers, startingCoins, roundCoinIncome },
+          });
+          window.location.href = 'host.html?matchId=' + encodeURIComponent(match.matchId);
+        } catch (error) {
+          formError.textContent = error.message || 'Could not create the match.';
+          createButton.disabled = false;
+        }
+      });
+    }());
+  </script>
+</body>
+</html>

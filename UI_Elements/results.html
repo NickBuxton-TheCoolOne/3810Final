@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bidwars — Results</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/screens.css">
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <a class="app-header__brand" href="index.html"><span class="app-header__logo"></span><span class="app-header__name">Bidwars</span></a>
+      <span class="app-header__spacer"></span>
+      <div class="app-header__group" id="actions"></div>
+    </header>
+    <main class="app-main">
+      <div>
+        <h1 class="page-title">Final results</h1>
+        <p class="page-subtitle" id="subtitle">Loading…</p>
+      </div>
+      <div class="results" id="results" hidden>
+        <section class="list">
+          <div id="scoreboard"></div>
+          <p class="panel__note">Players tied for first are all marked Winner.</p>
+        </section>
+        <div id="graph"></div>
+      </div>
+      <p class="empty-note" id="message" hidden></p>
+    </main>
+  </div>
+
+  <script src="scripts/components.js"></script>
+  <script src="scripts/api.js"></script>
+  <script>
+    (function () {
+      const ui = window.bidwarsUi;
+      const api = window.bidwarsApi;
+      const $ = (id) => document.getElementById(id);
+
+      const matchId = api.queryParam('matchId');
+      const token = api.anyToken(matchId);
+      const isStaff = Boolean(api.getStaffSession());
+
+      const link = (href, text, style) => {
+        const a = document.createElement('a');
+        a.className = 'button button--' + style;
+        a.href = href;
+        a.textContent = text;
+        return a;
+      };
+      $('actions').append(
+        link('leaderboard.html', 'All-time leaderboard', 'secondary'),
+        isStaff ? link('createMatch.html', 'New match', 'primary') : link('index.html', 'Join another match', 'primary'),
+      );
+
+      function showMessage(text) {
+        $('subtitle').textContent = '';
+        $('message').textContent = text;
+        $('message').hidden = false;
+      }
+
+      if (!matchId || !token) {
+        showMessage('Open this page from a match you played or hosted.');
+        return;
+      }
+
+      async function load() {
+        try {
+          const results = await api.apiRequest('/api/matches/' + encodeURIComponent(matchId) + '/results', { token });
+          const when = new Date(results.finishedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+          const winners = results.rankings.filter((p) => p.isWinner).map((p) => p.nickname);
+          $('subtitle').textContent = results.totalRounds + ' rounds · ' + when
+            + (winners.length ? ' · ' + (winners.length > 1 ? 'Winners: ' : 'Winner: ') + winners.join(', ') : '');
+          $('scoreboard').replaceChildren(ui.scoreboard(results.rankings));
+          $('graph').replaceChildren(ui.scoreGraph(results.rankings, { totalRounds: results.totalRounds }));
+          $('results').hidden = false;
+          $('message').hidden = true;
+        } catch (error) {
+          if (error.code === 'MATCH_NOT_FINISHED') {
+            showMessage('The match is still being wrapped up…');
+            setTimeout(load, 1500);
+          } else if (error.status === 400) {
+            showMessage("That results link isn't valid.");
+          } else if (error.status === 403 || error.status === 404) {
+            showMessage('Only the players of this match, its host or an admin can see these results.');
+          } else if (error.status === 401) {
+            showMessage('Your session has expired.');
+          } else {
+            showMessage(error.message || 'Could not load the results.');
+          }
+        }
+      }
+      load();
+    }());
+  </script>
+</body>
+</html>

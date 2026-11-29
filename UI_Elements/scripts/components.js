@@ -238,7 +238,13 @@
       }, 1200);
     }
 
-    return { element: node, update };
+    /** Sets the value without the change animation (e.g. on the first poll). */
+    function set(newValue) {
+      current = newValue;
+      valueNode.textContent = newValue;
+    }
+
+    return { element: node, update, set };
   }
 
   // ---------- Timer ----------
@@ -548,8 +554,10 @@
 
     // Lines (draw the winner last so it sits on top).
     const labels = [];
+    // Gold marks a sole winner; tied winners keep their own colours so the lines stay distinct.
+    const soleWinner = rankings.filter((p) => p.isWinner).length === 1;
     rankings.map((p, i) => ({ p, i })).reverse().forEach(({ p, i }) => {
-      const color = p.isWinner ? 'var(--color-bg-coin)' : playerColor(i);
+      const color = p.isWinner && soleWinner ? 'var(--color-bg-coin)' : playerColor(i);
       const scores = p.scoreByRound;
       let d = 'M' + x(0) + ' ' + y(scores[0] || 0);
       for (let r = 1; r < scores.length; r += 1) d += ' H' + x(r) + ' V' + y(scores[r]);
@@ -569,7 +577,9 @@
 
   /** All-time leaderboard row (AC-14). entry is a LeaderboardEntry. */
   function leaderboardRow(entry, { rank } = {}) {
-    const date = new Date(entry.finishedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    const date = entry.finishedAt
+      ? new Date(entry.finishedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+      : '';
     return el('div', 'leaderboard-row' + (rank <= 3 ? ' leaderboard-row--top' : ''), [
       el('span', 'leaderboard-row__rank', rank),
       el('span', 'leaderboard-row__nickname', entry.nickname),
