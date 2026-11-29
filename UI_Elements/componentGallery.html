@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bidwars — Component gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <style>
+    /* Gallery layout only — not part of the components. */
+    .gallery { max-width: 1200px; margin: 0 auto; padding: var(--spacing-2xl) var(--spacing-lg); display: flex; flex-direction: column; gap: var(--spacing-2xl); }
+    .gallery h1 { margin: 0; }
+    .gallery h2 { margin: 0 0 var(--spacing-md); }
+    .gallery__row { display: flex; flex-wrap: wrap; gap: var(--spacing-md); align-items: flex-start; }
+    .gallery__stack { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+    .gallery__results { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--spacing-lg); align-items: start; }
+    .gallery__note { color: var(--color-text-muted); margin: 0 0 var(--spacing-md); }
+    .gallery .toast { animation: none; }
+    @media (max-width: 960px) { .gallery__results { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div id="banner"></div>
+  <main class="gallery">
+    <header>
+      <h1 class="text-heading-l">Bidwars — Component gallery</h1>
+      <p class="gallery__note">Every component from the Figma "Components" page, built with scripts/components.js and sample data.</p>
+    </header>
+
+    <section><h2 class="text-heading-m">Buttons</h2><div class="gallery__row" id="buttons"></div></section>
+    <section><h2 class="text-heading-m">Badges</h2><div class="gallery__row" id="badges"></div></section>
+    <section><h2 class="text-heading-m">Text inputs</h2><div class="gallery__row" id="inputs"></div></section>
+    <section><h2 class="text-heading-m">Toasts</h2><div class="gallery__row" id="toasts"></div></section>
+    <section>
+      <h2 class="text-heading-m">Stats &amp; timers</h2>
+      <p class="gallery__note">Click the buttons to play the coin and score animations. The round timer counts down live.</p>
+      <div class="gallery__row" id="stats"></div>
+    </section>
+    <section><h2 class="text-heading-m">Item cards &amp; winner reveal</h2><div class="gallery__row" id="items"></div></section>
+    <section>
+      <h2 class="text-heading-m">Bid rows</h2>
+      <p class="gallery__note">Type an amount: the Bid button turns off when you can't afford it or it wouldn't take the lead.</p>
+      <div class="gallery__stack" id="bidRows"></div>
+    </section>
+    <section><h2 class="text-heading-m">Standings &amp; players</h2><div class="gallery__row" id="standings"></div></section>
+    <section><h2 class="text-heading-m">Join code</h2><div class="gallery__row" id="joinCode"></div></section>
+    <section><h2 class="text-heading-m">Results</h2><div class="gallery__results" id="results"></div></section>
+    <section><h2 class="text-heading-m">All-time leaderboard</h2><div class="gallery__stack" id="leaderboard"></div></section>
+    <section><h2 class="text-heading-m">Admin hosts</h2><div class="gallery__stack" id="hosts"></div></section>
+    <section><h2 class="text-heading-m">Confirm dialog</h2><div class="gallery__row" id="dialog"></div></section>
+  </main>
+
+  <script src="scripts/components.js"></script>
+  <script>
+    (function () {
+      const ui = window.bidwarsUi;
+      const $ = (id) => document.getElementById(id);
+
+      // Buttons and badges
+      for (const style of ['primary', 'secondary', 'danger', 'ghost']) {
+        $('buttons').append(ui.button({ label: style[0].toUpperCase() + style.slice(1), style }));
+      }
+      $('buttons').append(ui.button({ label: 'Disabled', disabled: true }), ui.button({ label: 'Large', size: 'large' }));
+      for (const tone of ['neutral', 'accent', 'success', 'danger', 'warning', 'coin', 'info']) {
+        $('badges').append(ui.badge({ label: tone, tone }));
+      }
+
+      // Inputs
+      const nickname = ui.textInput({ label: 'Nickname', name: 'nickname', placeholder: 'Pick a nickname', helper: 'Shown to everyone in the match' });
+      const code = ui.textInput({ label: 'Join code', name: 'joinCode', value: 'K7QX2P' });
+      const taken = ui.textInput({ label: 'Nickname', name: 'takenNickname', value: 'Mira' });
+      ui.setInputError(taken, 'That nickname is already taken in this match.');
+      const off = ui.textInput({ label: 'Password', name: 'password', type: 'password', value: 'secret', disabled: true });
+      $('inputs').append(nickname, code, taken, off);
+
+      // Toasts (static copies; showToast puts live ones bottom-right)
+      $('toasts').append(
+        ui.toast({ tone: 'error', title: 'Bid rejected', message: 'You were not charged. Your total must beat the current bid.' }),
+        ui.toast({ tone: 'success', title: 'You won 64 pts', message: 'Your score is now 182.' }),
+        ui.toast({ tone: 'info', title: 'Lost to Mira', message: 'The 64-pt item went for 12 coins.' }),
+        ui.toast({ tone: 'warning', title: 'Connection lost', message: 'Trying to reconnect…' }),
+      );
+
+      // Stats and timers
+      const coins = ui.stat({ type: 'coins', value: 25 });
+      const score = ui.stat({ type: 'score', value: 118 });
+      const roundTimer = ui.timer({ type: 'round', label: 'Round 4 / 26', remainingMs: 7000, totalMs: 7000 });
+      const matchTimer = ui.timer({ type: 'match', label: 'Match', remainingMs: 161000, totalMs: 180000 });
+      let coinValue = 25, scoreValue = 118;
+      $('stats').append(
+        coins.element, score.element, roundTimer.element, matchTimer.element,
+        ui.button({ label: 'Income +5', style: 'secondary', onClick: () => coins.update(coinValue += 5) }),
+        ui.button({ label: 'Spend 8', style: 'secondary', onClick: () => coins.update(coinValue = Math.max(0, coinValue - 8)) }),
+        ui.button({ label: 'Win 64 pts', style: 'secondary', onClick: () => score.update(scoreValue += 64) }),
+      );
+      let roundEndsAt = Date.now() + 7000;
+      setInterval(() => {
+        let left = roundEndsAt - Date.now();
+        if (left <= 0) { roundEndsAt = Date.now() + 7000; left = 7000; }
+        roundTimer.update({ remainingMs: left });
+      }, 250);
+
+      // Items
+      const mira = { playerId: 'p1', nickname: 'Mira' };
+      const sam = { playerId: 'p2', nickname: 'Sam' };
+      const theo = { playerId: 'p3', nickname: 'Theo' };
+      $('items').append(
+        ui.itemCard({ pointValue: 64, roundsLeft: 3, currentBid: 12, currentBidHolder: mira }),
+        ui.itemCard({ pointValue: 81, roundsLeft: 5, currentBid: 0, currentBidHolder: null }, { isNew: true }),
+        ui.itemCard({ pointValue: 47, roundsLeft: 1, currentBid: 9, currentBidHolder: theo }),
+        ui.winnerReveal({ pointValue: 64, winningBid: 12, winner: mira }),
+        ui.winnerReveal({ pointValue: 38, winningBid: 0, winner: null }),
+      );
+
+      // Bid rows — "me" is Sam with 9 coins
+      const me = { playerId: 'p2', nickname: 'Sam', coins: 9, score: 154 };
+      const placeBid = (item, amount) => ui.showToast({ tone: 'success', title: 'Bid placed', message: amount + ' on the ' + item.pointValue + '-pt item.' });
+      $('bidRows').append(
+        ui.bidRow({ itemId: 'i1', pointValue: 64, roundsLeft: 3, currentBid: 12, currentBidHolder: mira, myTotal: 0, myBidThisRound: false }, me, { onBid: placeBid }).element,
+        ui.bidRow({ itemId: 'i2', pointValue: 55, roundsLeft: 2, currentBid: 12, currentBidHolder: mira, myTotal: 8, myBidThisRound: false }, me, { onBid: placeBid }).element,
+        ui.bidRow({ itemId: 'i3', pointValue: 72, roundsLeft: 4, currentBid: 12, currentBidHolder: sam, myTotal: 12, myBidThisRound: false }, me, { onBid: placeBid }).element,
+        ui.bidRow({ itemId: 'i4', pointValue: 40, roundsLeft: 1, currentBid: 6, currentBidHolder: theo, myTotal: 15, myBidThisRound: true }, me, { onBid: placeBid }).element,
+      );
+
+      // Standings and chips
+      const players = [
+        { playerId: 'p1', nickname: 'Mira', score: 182 },
+        { playerId: 'p2', nickname: 'Sam', score: 154 },
+        { playerId: 'p3', nickname: 'Theo', score: 118 },
+        { playerId: 'p4', nickname: 'Priya', score: 96 },
+      ];
+      const chips = document.createElement('div');
+      chips.className = 'gallery__row';
+      players.forEach((p, i) => chips.append(ui.playerChip(p, { colorIndex: i, isMe: p.playerId === 'p2' })));
+      $('standings').append(ui.standingsList(players, { myPlayerId: 'p2' }), chips);
+
+      $('joinCode').append(ui.joinCode({ code: 'K7QX2P' }));
+
+      // Results — same data as the Figma Results screen
+      const steps = (total, wins) => { const s = [0]; for (let r = 1; r <= total; r += 1) s.push(s[r - 1] + (wins[r] || 0)); return s; };
+      const rankings = [
+        { rank: 1, playerId: 'p1', nickname: 'Mira', finalScore: 182, isWinner: true, gapToWinner: 0, itemsWon: 4, coinsSpent: 61, scoreByRound: steps(26, { 6: 47, 11: 64, 18: 35, 25: 36 }) },
+        { rank: 2, playerId: 'p2', nickname: 'Sam', finalScore: 154, isWinner: false, gapToWinner: 28, itemsWon: 3, coinsSpent: 74, scoreByRound: steps(26, { 4: 55, 14: 64, 22: 35 }) },
+        { rank: 3, playerId: 'p3', nickname: 'Theo', finalScore: 118, isWinner: false, gapToWinner: 64, itemsWon: 2, coinsSpent: 40, scoreByRound: steps(26, { 9: 64, 20: 54 }) },
+        { rank: 4, playerId: 'p4', nickname: 'Priya', finalScore: 96, isWinner: false, gapToWinner: 86, itemsWon: 2, coinsSpent: 52, scoreByRound: steps(26, { 7: 38, 16: 58 }) },
+        { rank: 5, playerId: 'p5', nickname: 'Jonah', finalScore: 40, isWinner: false, gapToWinner: 142, itemsWon: 1, coinsSpent: 18, scoreByRound: steps(26, { 13: 40 }) },
+      ];
+      $('results').append(ui.scoreboard(rankings), ui.scoreGraph(rankings, { totalRounds: 26 }));
+
+      // Leaderboard
+      [
+        { nickname: 'Mira', score: 182, finishedAt: '2026-11-28T19:30:00Z' },
+        { nickname: 'Sam', score: 154, finishedAt: '2026-11-28T19:30:00Z' },
+        { nickname: 'Mira', score: 141, finishedAt: '2026-11-21T18:10:00Z' },
+        { nickname: 'Theo', score: 118, finishedAt: '2026-11-28T19:30:00Z' },
+      ].forEach((entry, i) => $('leaderboard').append(ui.leaderboardRow(entry, { rank: i + 1 })));
+
+      // Hosts
+      const onDisable = async (host) => {
+        const ok = await ui.confirmDialog({ title: 'Disable ' + host.username + '?', message: 'They can no longer sign in, and their current sessions stop working.', confirmLabel: 'Disable host' });
+        if (ok) ui.showToast({ tone: 'info', title: host.username + ' disabled' });
+      };
+      [
+        { staffId: 'h1', username: 'alex.host', role: 'host', isActive: true },
+        { staffId: 'h2', username: 'jamie.host', role: 'host', isActive: true },
+        { staffId: 'h3', username: 'old.host', role: 'host', isActive: false },
+      ].forEach((host) => $('hosts').append(ui.hostRow(host, { onDisable })));
+
+      // Dialog (static copy) + live trigger
+      $('dialog').append(
+        ui.confirmDialogElement({ title: 'End this match now?', message: 'Open items are resolved right away and everyone moves to the results.', confirmLabel: 'End match' }),
+        ui.button({ label: 'Open live dialog', style: 'secondary', onClick: () => ui.confirmDialog({ title: 'End this match now?', message: 'Open items are resolved right away.', confirmLabel: 'End match' }) }),
+      );
+
+      $('banner').append(ui.connectionBanner());
+    }());
+  </script>
+</body>
+</html>

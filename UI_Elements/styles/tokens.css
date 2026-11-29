@@ -1,0 +1,87 @@
+/*
+ * tokens.css — Bidwars design tokens.
+ * Copied from the Figma file "Bidwars — UI Components" (Foundations page):
+ * the Color collection ("Dark" mode), the Dimension collection, the text styles
+ * and the effect styles. Change a value in Figma first, then mirror it here.
+ */
+
+:root {
+  /* Background */
+  --color-bg-canvas: #0b0e1a;
+  --color-bg-surface: #11152a;
+  --color-bg-raised: #1a2040;
+  --color-bg-accent: #7c5cff;
+  --color-bg-accent-hover: #6542f0;
+  --color-bg-disabled: #262d55;
+  --color-bg-coin: #ffc94d;
+  --color-bg-success: #34d98a;
+  --color-bg-danger: #ff5c7a;
+  --color-bg-warning: #ffae2e;
+  --color-bg-info: #4cc2ff;
+  --color-bg-accent-subtle: #7c5cff38;
+  --color-bg-success-subtle: #34d98a29;
+  --color-bg-danger-subtle: #ff5c7a29;
+  --color-bg-warning-subtle: #ffae2e2e;
+  --color-bg-coin-subtle: #ffc94d29;
+  --color-bg-info-subtle: #4cc2ff29;
+
+  /* Text */
+  --color-text-primary: #f4f6ff;
+  --color-text-secondary: #b4bbda;
+  --color-text-muted: #7880a6;
+  --color-text-on-accent: #ffffff;
+  --color-text-on-bright: #2a1f00;
+  --color-text-accent: #9a82ff;
+  --color-text-coin: #ffc94d;
+  --color-text-success: #34d98a;
+  --color-text-danger: #ff5c7a;
+  --color-text-warning: #ffae2e;
+  --color-text-info: #4cc2ff;
+
+  /* Border */
+  --color-border-default: #262d55;
+  --color-border-strong: #353d6b;
+  --color-border-accent: #9a82ff;
+  --color-border-coin: #ffc94d;
+  --color-border-danger: #ff5c7a;
+  --color-border-success: #34d98a;
+
+  /* Spacing */
+  --spacing-2xs: 4px;
+  --spacing-xs: 8px;
+  --spacing-sm: 12px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  /* Effects */
+  --effect-elevation-card: 0 8px 24px 0 #00000059;
+  --effect-glow-accent: 0 0 24px 0 #7c5cff8c;
+  --effect-glow-coin: 0 0 20px 0 #ffc94d80;
+
+  /* Type */
+  --font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Text styles: one class per Figma text style. */
+.text-display-xl { font: 700 96px/104px var(--font-family); letter-spacing: -2px; }
+.text-display-l  { font: 700 56px/64px var(--font-family); letter-spacing: -1px; }
+.text-heading-l  { font: 700 32px/40px var(--font-family); letter-spacing: -0.5px; }
+.text-heading-m  { font: 600 24px/32px var(--font-family); }
+.text-heading-s  { font: 600 18px/24px var(--font-family); }
+.text-body-l     { font: 400 18px/28px var(--font-family); }
+.text-body-m     { font: 400 16px/24px var(--font-family); }
+.text-body-s     { font: 400 14px/20px var(--font-family); }
+.text-label-m    { font: 600 14px/20px var(--font-family); }
+.text-label-s    { font: 600 12px/16px var(--font-family); letter-spacing: 0.5px; text-transform: uppercase; }
+.text-numeric-xl { font: 700 64px/72px var(--font-family); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.text-numeric-l  { font: 700 40px/48px var(--font-family); letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+.text-numeric-m  { font: 700 24px/32px var(--font-family); font-variant-numeric: tabular-nums; }

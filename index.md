@@ -63,8 +63,13 @@ Scripts are strictly ordered, never edited after they ship; add a new numbered f
 
 | Status | Path | Purpose |
 | --- | --- | --- |
-| 📝 | `UI_Elements/` | Vanilla HTML/CSS/JS views + polling client — no code yet |
+| 📝 | `UI_Elements/` | Vanilla HTML/CSS/JS views + polling client — components done; screens and polling client not yet built |
 | 📝 | `UI_Elements/uiComponents.md` | Checklist of required UI components per screen, mapped to spec ACs |
+| ✅ | `UI_Elements/styles/tokens.css` | Design tokens copied from the Figma file (colours, spacing, radius, effects, text-style classes) |
+| ✅ | `UI_Elements/styles/components.css` | Styles for every Figma component and its variants |
+| ✅ | `UI_Elements/scripts/components.js` | DOM builders for each component (`window.bidwarsUi`); pure bid/timer helpers are also `module.exports` for Jest |
+| ✅ | `UI_Elements/componentGallery.html` | Dev page rendering every component with sample data (served by the `uiGallery` entry in `.claude/launch.json`) |
+| ⬜ | `UI_Elements/*.html` screens, polling client | Not yet created |
 
 ## `prompts/`
 

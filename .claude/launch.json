@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "uiGallery",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "const http=require('http'),fs=require('fs'),path=require('path');const root=path.resolve('UI_Elements');const types={'.html':'text/html','.css':'text/css','.js':'text/javascript'};http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]);const f=path.join(root,u==='/'?'componentGallery.html':u);if(!f.startsWith(root)){s.writeHead(403);return s.end();}fs.readFile(f,(e,d)=>{if(e){s.writeHead(404);return s.end('not found');}s.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});s.end(d);});}).listen(5174,()=>console.log('UI gallery on http://localhost:5174'));"
+      ],
+      "port": 5174
+    }
+  ]
+}
