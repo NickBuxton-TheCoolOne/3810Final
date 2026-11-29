@@ -7,7 +7,7 @@
 
 ## 1. Product Summary
 
-A multi-tenant live bidding competition game. Players join a match with a nickname
+Bidwars is a multi-tenant live bidding competition game. Players join a match with a nickname
 and a join code, then bid coins on items in timed rounds. Each item stays open for
 a random number of rounds. When an item's countdown reaches zero, the player who
 holds its winning bid earns its points. The highest score when the match timer runs

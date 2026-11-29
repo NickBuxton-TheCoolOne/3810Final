@@ -23,10 +23,10 @@
 openapi: 3.0.3
 
 info:
-  title: 3810Final Live Bidding Arena API
+  title: Bidwars API
   version: 0.1.0
   description: >
-    Multi-tenant live bidding competition game. Players join a match with a
+    Bidwars: a multi-tenant live bidding competition game. Players join a match with a
     nickname and join code, then place sealed, cumulative, all-pay bids on items
     in 7-second rounds. See SPEC.md for the rules this contract serves.
 

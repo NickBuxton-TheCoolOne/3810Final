@@ -1,7 +1,7 @@
 # AGENTS.md — AI Engineering Rules & Architecture Guide
 
 ## 1. Project Identity & Core Objective
-You are building a **multi-tenant live bidding competition game** where players compete in timed 7-second rounds to accumulate the highest score before match time elapses.
+You are building **Bidwars**, a **multi-tenant live bidding competition game**, where players compete in timed 7-second rounds to accumulate the highest score before match time elapses.
 
 - **Single Source of Truth:** Always read `SPEC.md` before designing or modifying features. Never invent features outside `SPEC.md`.
 - **Repository Map:** Refer to `index.md` for exact file locations before creating new files.

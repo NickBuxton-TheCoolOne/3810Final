@@ -2,7 +2,7 @@
   "name": "3810-final",
   "version": "0.0.0",
   "private": true,
-  "description": "Multi-tenant live bidding competition game (stub scaffold — see SPEC.md)",
+  "description": "Bidwars — multi-tenant live bidding competition game (stub scaffold — see SPEC.md)",
   "main": "js/server.js",
   "type": "commonjs",
   "engines": {

@@ -6,7 +6,7 @@
 
 ## Prompt
 
-You are working on **3810Final**, a multi-tenant live bidding competition game:
+You are working on **3810Final** (the game **Bidwars**), a multi-tenant live bidding competition game:
 players compete in timed 7-second rounds to reach the highest score before match time
 elapses.
 
