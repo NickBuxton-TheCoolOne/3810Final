@@ -2,6 +2,9 @@
 .claude/settings.json
 .claude/settings.local.json
 
+# AI session prompt log
+prompts.txt
+
 # Logs
 logs
 *.log
