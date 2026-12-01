@@ -47,6 +47,20 @@
     return minutes + ':' + String(seconds).padStart(2, '0');
   }
 
+  // Every round lasts 15 seconds (SPEC.md §7). Running matches report it as
+  // settings.roundDurationMs; the create-match form uses this before a match exists.
+  const roundDurationMs = 15000;
+
+  /**
+   * How long a match of `totalRounds` rounds takes, for the create-match form
+   * (AC-13b): "12 rounds = 3:00". Empty for anything that is not a whole number ≥ 1.
+   */
+  function matchLengthLabel(totalRounds, roundMs = roundDurationMs) {
+    const rounds = Number(totalRounds);
+    if (!Number.isInteger(rounds) || rounds < 1) return '';
+    return rounds + (rounds === 1 ? ' round' : ' rounds') + ' = ' + formatClock(rounds * roundMs);
+  }
+
   /** Minimum extra bid that lifts my running total above the current bid. */
   function minBidToLead(currentBid, myTotal) {
     return Math.max(1, currentBid - (myTotal || 0) + 1);
@@ -652,7 +666,10 @@
     return node;
   }
 
-  const pure = { formatClock, minBidToLead, checkBid, bidStatus, roundsLeftLabel, initialOf, playerColor, niceMax };
+  const pure = {
+    roundDurationMs, formatClock, matchLengthLabel, minBidToLead, checkBid, bidStatus, roundsLeftLabel,
+    initialOf, playerColor, niceMax,
+  };
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = pure;

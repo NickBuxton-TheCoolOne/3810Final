@@ -34,7 +34,8 @@ const createMatchBody = {
   type: 'object',
   additionalProperties: false,
   properties: {
-    durationSeconds: { type: 'integer', minimum: 7, maximum: 1800, default: 180 },
+    // The host picks a round count (AC-13b); the match lasts totalRounds × ROUND_MS.
+    totalRounds: { type: 'integer', minimum: 1, maximum: 120, default: 12 },
     startingCoins: { type: 'integer', minimum: 0, default: 25 },
     roundCoinIncome: { type: 'integer', minimum: 0, default: 5 },
     maxPlayers: { type: 'integer', minimum: 2, maximum: 8, default: 8 },
@@ -124,6 +125,8 @@ module.exports = async function matchRoutes(app) {
     for (const [key, prop] of Object.entries(createMatchBody.properties)) {
       settings[key] = body[key] !== undefined ? body[key] : prop.default;
     }
+    // Stored as a length so endsAt and the worker's last-round check stay unchanged.
+    const durationSeconds = (settings.totalRounds * ROUND_MS) / 1000;
 
     const { sql } = app.db;
     const pool = await app.db.getPool();
@@ -132,7 +135,7 @@ module.exports = async function matchRoutes(app) {
         const { recordset } = await pool.request()
           .input('hostId', sql.UniqueIdentifier, request.auth.staffAccountId)
           .input('joinCode', sql.NVarChar(12), generateJoinCode())
-          .input('durationSeconds', sql.Int, settings.durationSeconds)
+          .input('durationSeconds', sql.Int, durationSeconds)
           .input('startingCoins', sql.Int, settings.startingCoins)
           .input('roundCoinIncome', sql.Int, settings.roundCoinIncome)
           .input('maxPlayers', sql.Int, settings.maxPlayers)

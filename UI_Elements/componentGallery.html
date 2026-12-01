@@ -86,7 +86,7 @@
       // Stats and timers
       const coins = ui.stat({ type: 'coins', value: 25 });
       const score = ui.stat({ type: 'score', value: 118 });
-      const roundTimer = ui.timer({ type: 'round', label: 'Round 4 / 26', remainingMs: 7000, totalMs: 7000 });
+      const roundTimer = ui.timer({ type: 'round', label: 'Round 4 / 12', remainingMs: 15000, totalMs: 15000 });
       const matchTimer = ui.timer({ type: 'match', label: 'Match', remainingMs: 161000, totalMs: 180000 });
       let coinValue = 25, scoreValue = 118;
       $('stats').append(
@@ -95,10 +95,10 @@
         ui.button({ label: 'Spend 8', style: 'secondary', onClick: () => coins.update(coinValue = Math.max(0, coinValue - 8)) }),
         ui.button({ label: 'Win 64 pts', style: 'secondary', onClick: () => score.update(scoreValue += 64) }),
       );
-      let roundEndsAt = Date.now() + 7000;
+      let roundEndsAt = Date.now() + 15000;
       setInterval(() => {
         let left = roundEndsAt - Date.now();
-        if (left <= 0) { roundEndsAt = Date.now() + 7000; left = 7000; }
+        if (left <= 0) { roundEndsAt = Date.now() + 15000; left = 15000; }
         roundTimer.update({ remainingMs: left });
       }, 250);
 
@@ -147,7 +147,7 @@
         { rank: 4, playerId: 'p4', nickname: 'Priya', finalScore: 96, isWinner: false, gapToWinner: 86, itemsWon: 2, coinsSpent: 52, scoreByRound: steps(26, { 7: 38, 16: 58 }) },
         { rank: 5, playerId: 'p5', nickname: 'Jonah', finalScore: 40, isWinner: false, gapToWinner: 142, itemsWon: 1, coinsSpent: 18, scoreByRound: steps(26, { 13: 40 }) },
       ];
-      $('results').append(ui.scoreboard(rankings), ui.scoreGraph(rankings, { totalRounds: 26 }));
+      $('results').append(ui.scoreboard(rankings), ui.scoreGraph(rankings, { totalRounds: 12 }));
 
       // Leaderboard
       [

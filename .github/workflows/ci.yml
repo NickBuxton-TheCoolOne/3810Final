@@ -18,7 +18,7 @@ jobs:
 
     env:
       NODE_ENV: test
-      ROUND_DURATION_MS: 7000
+      ROUND_DURATION_MS: 15000
       CLIENT_POLL_INTERVAL_MS: 400
 
     steps:
@@ -90,7 +90,7 @@ jobs:
       REDIS_PORT: 6379
       REDIS_KEY_PREFIX: "ci:"
       SESSION_SECRET: ci-only-session-secret
-      ROUND_DURATION_MS: 7000
+      ROUND_DURATION_MS: 15000
       CLIENT_POLL_INTERVAL_MS: 400
       E2E_BASE_URL: http://127.0.0.1:3000
       E2E_ADMIN_USERNAME: ciAdmin

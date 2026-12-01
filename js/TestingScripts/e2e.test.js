@@ -73,9 +73,11 @@ describeE2e('end-to-end match against real SQL Server and Redis', () => {
 
   test('the host creates a match and two players join it', async () => {
     const match = await call(201, 'post', '/api/matches', {
-      token: s.hostToken, body: { durationSeconds: 60, startingCoins: 25, roundCoinIncome: 5, maxPlayers: 2 },
+      token: s.hostToken, body: { totalRounds: 4, startingCoins: 25, roundCoinIncome: 5, maxPlayers: 2 },
     });
     expect(match).toMatchObject({ status: 'lobby', playerCount: 0 });
+    // AC-13b: the host picks rounds; the match lasts rounds × 15 s.
+    expect(match.settings).toMatchObject({ totalRounds: 4, roundDurationMs: 15000, durationSeconds: 60 });
     expect(match.hostId.toLowerCase()).toBe(s.hostId.toLowerCase());
     s.matchId = match.matchId;
 

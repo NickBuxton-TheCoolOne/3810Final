@@ -18,7 +18,9 @@ const { Worker } = require('bullmq');
 const db = require('../js/config/db');
 const queue = require('../js/config/queue');
 
-const ROUND_MS = 7000;
+// Every round lasts 15 seconds (SPEC.md §7). Hosts choose a round count; the match
+// length is that count × ROUND_MS.
+const ROUND_MS = 15000;
 
 function randomInt(min, max, rng = Math.random) {
   return min + Math.floor(rng() * (max - min + 1));

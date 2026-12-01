@@ -180,11 +180,11 @@ describe('createMatch: POST /api/matches', () => {
 
   test('201', async () => {
     script(rows(matchRow()));
-    await expectContract(201, 'post', url, { auth: staff(hostId), body: { durationSeconds: 180 } });
+    await expectContract(201, 'post', url, { auth: staff(hostId), body: { totalRounds: 12 } });
   });
 
   test('400', async () => {
-    await expectContract(400, 'post', url, { auth: staff(hostId), body: { durationSeconds: 3 } });
+    await expectContract(400, 'post', url, { auth: staff(hostId), body: { totalRounds: 0 } });
   });
 
   test('401', async () => {

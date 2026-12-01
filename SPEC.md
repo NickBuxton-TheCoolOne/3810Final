@@ -1,6 +1,6 @@
 # SPEC.md — Scope, User Stories & Acceptance Criteria
 
-> **STATUS: DRAFT v0.5 — requirements written; no open questions.**
+> **STATUS: DRAFT v0.6 — requirements written; no open questions.**
 > Per `AGENTS.md` §1 this file is the single source of truth. Nothing outside it may
 > be designed or built. Values marked *(default)* are assumptions agreed in the
 > requirements interview and can be tuned without changing the design.
@@ -17,8 +17,9 @@ out wins.
 
 1. A **Host** creates a match and shares its **join code**. 2–8 **Players** join with
    a nickname. The Host starts the match.
-2. The match runs for a fixed duration (*default 3 minutes*), split into
-   **7-second rounds**.
+2. The match runs for a fixed number of **15-second rounds**, chosen by the Host when
+   they create it (*default 12 rounds*, which is 3 minutes). The match lasts exactly
+   that many rounds, so its length is the round count × 15 seconds.
 3. **One new item spawns at the start of every round** until the match timer runs out.
    Each item has:
    - a **point value** from 10 to 100, shown to players. Values are weighted
@@ -99,8 +100,8 @@ Entities and relationships only. The SQL lives in `db/migrations/`.
 - **match**: owned by one staffAccount (host). Fields: `joinCode` (unique while the
   match is open), `status` (`lobby` → `running` → `finished`), `startedAt`,
   `endsAt`, `playerCount` (players currently joined; never above max players, so a
-  join is refused once the match is full), settings (duration, starting coins,
-  income, max players).
+  join is refused once the match is full), settings (number of rounds, starting
+  coins, income, max players). The match length is stored as rounds × 15 seconds.
 - **matchRound**: one row per round of a match. Fields: `roundNumber` (starts at 1),
   `startedAt`, `endsAt` (sent to clients as `roundEndsAt`), `resolvedAt` (empty
   until the round is resolved). Each round is resolved exactly once: if the
@@ -128,10 +129,10 @@ Stories US-1 to US-5 and US-11 come from the project owner's drafts. US-6 to US-
 were added from the requirements interview.
 
 - **US-1 — Bid every round.** As a player, I want to bid on an item every round
-  (every 7 seconds) so I can earn points and compete with my friends.
+  (every 15 seconds) so I can earn points and compete with my friends.
   - At the end of the interval, the bids are added up and resolved (§1.1 step 5).
 - **US-2 — New item every round.** As a player, I want one new biddable item every
-  round (every 7 seconds) so there is always something new to bid on until time
+  round (every 15 seconds) so there is always something new to bid on until time
   runs out.
 - **US-3 — Item lifetime.** As a player, I want each item to have a visible lifetime
   (rounds left) so there is a clear limit on when its winner is decided.
@@ -148,8 +149,9 @@ were added from the requirements interview.
   nickname and a join code so I can play without creating an account.
 - **US-7 — Coins.** As a player, I want to earn coins every round so I can keep
   bidding after I spend.
-- **US-8 — Host a match.** As a host, I want to create a match, share its join
-  code and start it when everyone is in.
+- **US-8 — Host a match.** As a host, I want to create a match, choose how many
+  rounds it lasts (seeing how long that will take), share its join code and start
+  it when everyone is in.
 - **US-9 — Results & leaderboard.** As a player, I want to see the final scoreboard
   and an all-time leaderboard so I can compare against past games.
 - **US-10 — Admin control.** As an admin (a developer or code owner), I want to manage host accounts and end
@@ -182,6 +184,7 @@ are built.
 | AC-11 | US-6 | A valid join code and a nickname not already in that match (case-insensitive) return a match-scoped player token. The same nickname works in other matches. A duplicate nickname in the same match is rejected with `409`. An unknown code, a full match (8 players) and a match not in `lobby` are also rejected. | `POST /api/matches/join` |
 | AC-12 | US-7 | Every player starts with the match's `startingCoins` and gains its `roundCoinIncome` at each round end. Tests read both values from the match settings instead of hardcoding them. | `GET /api/matches/{matchId}/state` |
 | AC-13 | US-8 | A host can create a match (getting a unique join code) and start it only once it has 2 or more players. A player token cannot create or start matches. | `POST /api/matches`, `POST /api/matches/{matchId}/start` |
+| AC-13b | US-8 | The host sets the match length as a number of rounds, not a time. Under the round count, the create-match form shows how long the match will take (rounds × 15 seconds, for example "12 rounds = 3:00"), updating as the count changes. A started match has exactly that many rounds. | `POST /api/matches`, create-match screen |
 | AC-14 | US-9 | After a match ends, its final scoreboard is readable, and the leaderboard lists each player's result from that match as its own entry, sorted by score. | `GET /api/matches/{matchId}/results`, `GET /api/leaderboard` |
 | AC-15 | US-10 | An admin can end any running match, which triggers final resolution (§1.1 step 6). Hosts can end only their own matches. Players get `403`. | `POST /api/matches/{matchId}/end` |
 | AC-16 | §1.3 | A player token for match A gets `403` or `404` on every match-B endpoint. | all match endpoints |
@@ -195,7 +198,7 @@ are built.
 
 Locked by `AGENTS.md` §2, restated here rather than re-decided:
 
-- Round length: 7 seconds.
+- Round length: 15 seconds.
 - Live updates: HTTP polling every 300–500 ms on `GET /api/matches/:matchId/state`.
   No WebSockets.
 - Countdowns must not drift: the server returns UTC `roundEndsAt` (and `matchEndsAt`),
@@ -213,9 +216,9 @@ None open.
 
 - **OQ-2:** the unfinished US-4 note covers taking coins when a bid is submitted,
   and blocking bids larger than the player's balance (AC-8b, AC-8c).
-- **OQ-1:** rounds are 7 seconds, matching `AGENTS.md`.
+- **OQ-1:** rounds are 15 seconds, matching `AGENTS.md` (changed from 7 seconds on 2026-12-01). Hosts choose a round count, not a duration.
 - **OQ-3:** players start with 25 coins and gain 5 per round by default (both are match settings). Item values are
-  weighted toward the middle (§1.1). The 3-minute match and the limit of one bid
+  weighted toward the middle (§1.1). The default of 12 rounds (3 minutes) and the limit of one bid
   per item per round stay as defaults.
 - **OQ-4:** nicknames are unique within a match only. The leaderboard lists
   per-match results, so repeated names don't merge (§4).

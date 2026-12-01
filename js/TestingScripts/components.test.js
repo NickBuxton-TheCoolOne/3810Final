@@ -3,7 +3,7 @@
 // Under Node the file exports only these helpers; the DOM builders need a browser.
 
 const {
-  formatClock, minBidToLead, checkBid, bidStatus, roundsLeftLabel, initialOf, playerColor, niceMax,
+  roundDurationMs, matchLengthLabel, formatClock, minBidToLead, checkBid, bidStatus, roundsLeftLabel, initialOf, playerColor, niceMax,
 } = require('../../UI_Elements/scripts/components');
 
 describe('formatClock', () => {
@@ -26,6 +26,31 @@ describe('formatClock', () => {
 
   test('rounds up, so 0:00 only shows once time is up', () => {
     expect(formatClock(1)).not.toBe('0:00');
+  });
+});
+
+describe('matchLengthLabel (AC-13b)', () => {
+  test('rounds are 15 seconds', () => {
+    expect(roundDurationMs).toBe(15000);
+  });
+
+  test.each([
+    [1, '1 round = 0:15'],
+    [4, '4 rounds = 1:00'],
+    [12, '12 rounds = 3:00'],
+    [13, '13 rounds = 3:15'],
+    [120, '120 rounds = 30:00'],
+    ['12', '12 rounds = 3:00'],
+  ])('%p -> %s', (rounds, label) => {
+    expect(matchLengthLabel(rounds)).toBe(label);
+  });
+
+  test('uses the round length it is given', () => {
+    expect(matchLengthLabel(3, 7000)).toBe('3 rounds = 0:21');
+  });
+
+  test.each([0, -1, 2.5, '', 'abc', null, undefined])('empty for %p', (rounds) => {
+    expect(matchLengthLabel(rounds)).toBe('');
   });
 });
 

@@ -9,7 +9,7 @@
 | Component | Shows / does | Data source | Spec ref |
 | --- | --- | --- | --- |
 | Match timer | Countdown to match end | `matchEndsAt`, `serverTime` | §1.1, §7 |
-| Round timer + round number | 7-second countdown and "Round N / total" | `roundEndsAt`, `currentRound` | §1.1, §7 |
+| Round timer + round number | 15-second countdown and "Round N / total" | `roundEndsAt`, `currentRound` | §1.1, §7 |
 | Item card (one per open item) | Points value, rounds-left badge, current bid + holder nickname ("No bids" at 0), highlight when newly spawned | `openItems[]` | AC-6, AC-7 |
 | Winner reveal | Winner nickname + winning total, or "No winner", when an item closes | `closedItems[]` | AC-8 |
 | Live standings | Players ranked by score (no coins: `/state` doesn't expose them) | `players[]` | AC-10 |
@@ -42,7 +42,7 @@ Notes:
 | Player join form | Join code + nickname; separate errors for duplicate name, unknown code, match full, already started | `POST /api/matches/join` | AC-11 |
 | Player waiting room | "Waiting for host…" + players who have joined so far | `GET /api/matches/{matchId}/state` | US-6 |
 | Staff login form | Login for hosts and admins; error for disabled accounts | `POST /api/auth/login` | AC-17 |
-| Create-match form | Duration, starting coins, coin income, max players | `POST /api/matches` | AC-13 |
+| Create-match form | Round count (with "N rounds = m:ss" subtext showing the match length), starting coins, coin income, max players | `POST /api/matches` | AC-13, AC-13b |
 | Host lobby | Large join code, player list, "N / max" count, Start button off until 2+ players | `/state` (`joinCode`, `players[]`), `POST /api/matches/{matchId}/start` | AC-13 |
 
 ## 4. After the match (everyone)

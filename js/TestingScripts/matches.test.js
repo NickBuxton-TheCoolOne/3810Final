@@ -127,25 +127,46 @@ describe('POST /api/matches', () => {
     const body = res.json();
     expect(body.status).toBe('lobby');
     expect(body.settings).toEqual({
-      durationSeconds: 180, roundDurationMs: 7000, totalRounds: 26,
+      durationSeconds: 180, roundDurationMs: 15000, totalRounds: 12,
       startingCoins: 25, roundCoinIncome: 5, maxPlayers: 8,
     });
     const { inputs } = global.fakeSql.queries[0];
     expect(inputs.hostId).toBe(hostId);
     expect(inputs.joinCode).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
+    // 12 rounds × 15 s, stored as the match length.
     expect(inputs.durationSeconds).toBe(180);
   });
 
   test('passes custom settings through', async () => {
     global.fakeSql.results.push({ recordset: [matchRow({ durationSeconds: 60, maxPlayers: 4 })] });
-    const res = await create(staffToken(adminId), { durationSeconds: 60, maxPlayers: 4 });
+    const res = await create(staffToken(adminId), { totalRounds: 4, maxPlayers: 4 });
     expect(res.statusCode).toBe(201);
     expect(global.fakeSql.queries[0].inputs).toMatchObject({ durationSeconds: 60, maxPlayers: 4, startingCoins: 25 });
+    expect(res.json().settings).toMatchObject({ totalRounds: 4, durationSeconds: 60 });
   });
 
   test('400 for an unknown field', async () => {
     const res = await create(staffToken(hostId), { bogus: 1 });
     expect(res.statusCode).toBe(400);
+  });
+
+  test.each([
+    ['0 rounds', { totalRounds: 0 }],
+    ['121 rounds', { totalRounds: 121 }],
+    ['a fractional round count', { totalRounds: 2.5 }],
+    ['a duration instead of a round count', { durationSeconds: 180 }],
+  ])('400 for %s (AC-13b)', async (_label, payload) => {
+    const res = await create(staffToken(hostId), payload);
+    expect(res.statusCode).toBe(400);
+    expect(global.fakeSql.queries).toHaveLength(0);
+  });
+
+  test.each([1, 120])('201 for %i rounds, stored as rounds × 15 s', async (totalRounds) => {
+    global.fakeSql.results.push({ recordset: [matchRow({ durationSeconds: totalRounds * 15 })] });
+    const res = await create(staffToken(hostId), { totalRounds });
+    expect(res.statusCode).toBe(201);
+    expect(global.fakeSql.queries[0].inputs.durationSeconds).toBe(totalRounds * 15);
+    expect(res.json().settings.totalRounds).toBe(totalRounds);
   });
 
   test('400 for out-of-range maxPlayers', async () => {
@@ -315,7 +336,8 @@ describe('POST /api/matches/:matchId/start', () => {
     expect(job.matchId).toBe(matchId);
     expect(job.roundNumber).toBe(1);
     expect(job.delayMs).toBeGreaterThan(0);
-    expect(job.delayMs).toBeLessThanOrEqual(7000);
+    expect(job.delayMs).toBeLessThanOrEqual(15000);
+    expect(job.delayMs).toBeGreaterThan(7000);
   });
 
   test('admin may start a match they do not own', async () => {
@@ -408,7 +430,7 @@ describe('GET /api/matches/:matchId/state', () => {
     expect(body.matchEndsAt).toBeNull();
     expect(body.openItems).toEqual([]);
     expect(body.closedItems).toEqual([]);
-    expect(body.settings.totalRounds).toBe(26);
+    expect(body.settings.totalRounds).toBe(12);
     expect(Number.isNaN(Date.parse(body.serverTime))).toBe(false);
   });
 

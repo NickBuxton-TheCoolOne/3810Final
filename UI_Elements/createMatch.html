@@ -36,9 +36,11 @@
       const staff = window.bidwarsStaffHeader(document.getElementById('staffInfo'));
       if (!staff) return;
 
-      // Defaults are SPEC.md's (also the openapi.yaml CreateMatchRequest defaults).
+      // Defaults and limits are SPEC.md's (also the openapi.yaml CreateMatchRequest ones).
+      const maxRounds = 120;
+      const roundsMessage = 'A whole number of rounds, 1 to ' + maxRounds;
       const fieldSpecs = [
-        { name: 'durationMinutes', label: 'Duration (minutes)', value: '3', helper: 'Rounds are 7 seconds' },
+        { name: 'totalRounds', label: 'Rounds', value: '12', helper: ui.matchLengthLabel(12) },
         { name: 'maxPlayers', label: 'Max players', value: '8', helper: '2 to 8' },
         { name: 'startingCoins', label: 'Starting coins', value: '25' },
         { name: 'roundCoinIncome', label: 'Coins per round', value: '5' },
@@ -46,18 +48,29 @@
       const fields = {};
       for (const spec of fieldSpecs) {
         const field = ui.textInput({ label: spec.label, name: spec.name, type: 'number', value: spec.value, helper: spec.helper || '' });
-        field.input.min = '0';
-        field.input.step = spec.name === 'durationMinutes' ? '0.5' : '1';
+        field.input.min = spec.name === 'totalRounds' ? '1' : '0';
+        field.input.step = '1';
         fields[spec.name] = field;
         document.getElementById('fields').append(field);
       }
+      fields.totalRounds.input.max = String(maxRounds);
+
+      // AC-13b: the subtext under the round count shows how long the match will take.
+      const roundsField = fields.totalRounds;
+      roundsField.input.addEventListener('input', () => {
+        const rounds = Number(roundsField.input.value);
+        const valid = roundsField.input.value !== '' && Number.isInteger(rounds) && rounds >= 1 && rounds <= maxRounds;
+        roundsField.dataset.helper = valid ? ui.matchLengthLabel(rounds) : roundsMessage;
+        ui.setInputError(roundsField, '');
+      });
+
       const createButton = ui.button({ label: 'Create match', size: 'large', type: 'submit' });
       document.getElementById('submit').append(createButton);
       const formError = document.getElementById('formError');
 
       function readInt(name, min, max, message) {
         const raw = Number(fields[name].input.value);
-        const ok = Number.isFinite(raw) && raw >= min && raw <= max && (name === 'durationMinutes' || Number.isInteger(raw));
+        const ok = fields[name].input.value !== '' && Number.isInteger(raw) && raw >= min && raw <= max;
         ui.setInputError(fields[name], ok ? '' : message);
         return ok ? raw : null;
       }
@@ -65,18 +78,18 @@
       document.getElementById('createForm').addEventListener('submit', async (event) => {
         event.preventDefault();
         formError.textContent = '';
-        const minutes = readInt('durationMinutes', 0.5, 30, 'Between 0.5 and 30 minutes');
+        const totalRounds = readInt('totalRounds', 1, maxRounds, roundsMessage);
         const maxPlayers = readInt('maxPlayers', 2, 8, 'Between 2 and 8');
         const startingCoins = readInt('startingCoins', 0, 100000, 'A whole number, 0 or more');
         const roundCoinIncome = readInt('roundCoinIncome', 0, 100000, 'A whole number, 0 or more');
-        if ([minutes, maxPlayers, startingCoins, roundCoinIncome].includes(null)) return;
+        if ([totalRounds, maxPlayers, startingCoins, roundCoinIncome].includes(null)) return;
 
         createButton.disabled = true;
         try {
           const match = await api.apiRequest('/api/matches', {
             method: 'POST',
             token: staff.token,
-            body: { durationSeconds: Math.round(minutes * 60), maxPlayers, startingCoins, roundCoinIncome },
+            body: { totalRounds, maxPlayers, startingCoins, roundCoinIncome },
           });
           window.location.href = 'host.html?matchId=' + encodeURIComponent(match.matchId);
         } catch (error) {

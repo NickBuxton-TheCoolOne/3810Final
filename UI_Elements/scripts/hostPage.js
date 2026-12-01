@@ -97,16 +97,11 @@
 
   function renderLobby(state) {
     const s = state.settings;
-    $('settingsLine').textContent = formatDuration(s.durationSeconds) + ' · ' + s.startingCoins + ' starting coins · +' + s.roundCoinIncome + ' per round';
+    $('settingsLine').textContent = ui.matchLengthLabel(s.totalRounds, s.roundDurationMs) + ' · ' + s.startingCoins + ' starting coins · +' + s.roundCoinIncome + ' per round';
     $('playerCount').replaceChildren(ui.badge({ label: state.players.length + ' / ' + s.maxPlayers, tone: 'accent' }));
     $('lobbyPlayers').replaceChildren(...state.players.map((p, i) => ui.playerChip(p, { colorIndex: i })));
     $('noPlayers').hidden = state.players.length > 0;
     if (!startButton.dataset.busy) startButton.disabled = state.players.length < 2;
-  }
-
-  function formatDuration(seconds) {
-    if (seconds % 60 === 0) return seconds / 60 + ' min';
-    return Math.floor(seconds / 60) + ' min ' + (seconds % 60) + ' s';
   }
 
   function renderDisplay(state) {

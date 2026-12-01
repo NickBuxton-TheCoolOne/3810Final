@@ -1,6 +1,6 @@
 # 3810Final
 
-**Bidwars** is a multi-tenant live bidding competition game: players compete in timed 7-second
+**Bidwars** is a multi-tenant live bidding competition game: players compete in timed 15-second
 rounds to build the highest score before the match ends.
 
 - What the game does: [`SPEC.md`](SPEC.md)

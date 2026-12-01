@@ -28,7 +28,7 @@ info:
   description: >
     Bidwars: a multi-tenant live bidding competition game. Players join a match with a
     nickname and join code, then place sealed, cumulative, all-pay bids on items
-    in 7-second rounds. See SPEC.md for the rules this contract serves.
+    in 15-second rounds. See SPEC.md for the rules this contract serves.
 
 servers:
   - url: http://localhost:3000
@@ -106,9 +106,10 @@ paths:
       operationId: createMatch
       summary: Create a match (Host or Admin)
       description: >
-        AC-13. Creates a match in `lobby` status owned by the caller and returns a
-        join code that is unique among open matches. Omitted settings take the
-        SPEC.md defaults. Player tokens get 403.
+        AC-13, AC-13b. Creates a match in `lobby` status owned by the caller and returns a
+        join code that is unique among open matches. The host sets the match length
+        as a number of rounds (`totalRounds`); the match lasts totalRounds × 15 s.
+        Omitted settings take the SPEC.md defaults. Player tokens get 403.
       requestBody:
         required: false
         content:
@@ -512,12 +513,15 @@ components:
       additionalProperties: false
       description: All fields optional; omitted ones use the SPEC.md defaults.
       properties:
-        durationSeconds:
+        totalRounds:
           type: integer
-          minimum: 7
-          maximum: 1800
-          default: 180
-          description: Match length. Rounds are 7 s, so total rounds = ceil(durationSeconds / 7).
+          minimum: 1
+          maximum: 120
+          default: 12
+          description: >
+            Match length in rounds (AC-13b). Rounds are 15 s, so the match lasts
+            totalRounds × 15 s: the default 12 rounds is 3 minutes, the maximum
+            120 rounds is 30 minutes.
         startingCoins:
           type: integer
           minimum: 0
@@ -618,11 +622,14 @@ components:
       properties:
         durationSeconds:
           type: integer
+          description: Match length in seconds, totalRounds × roundDurationMs / 1000. Read-only; set the round count instead.
         roundDurationMs:
           type: integer
-          description: Always 7000 (AGENTS.md §2).
+          description: Always 15000 (SPEC.md §7).
         totalRounds:
           type: integer
+          minimum: 1
+          description: Number of rounds the match lasts, as chosen by the host.
         startingCoins:
           type: integer
         roundCoinIncome:
@@ -706,7 +713,7 @@ components:
           type: string
           format: date-time
           nullable: true
-          description: Server UTC instant the current 7-second round ends. Null unless `running`.
+          description: Server UTC instant the current 15-second round ends. Null unless `running`.
         matchEndsAt:
           type: string
           format: date-time
