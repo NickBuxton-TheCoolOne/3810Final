@@ -18,7 +18,7 @@
     <main class="center-page">
       <form class="form-card" id="createForm" novalidate>
         <h1 class="form-card__title">Create a match</h1>
-        <p class="form-card__subtitle">Players join with the code you get next.</p>
+        <p class="form-card__subtitle">Rounds are 15 seconds. Players can join until you start.</p>
         <div class="form-grid" id="fields"></div>
         <p class="form-card__error" id="formError" role="alert"></p>
         <div id="submit"></div>
@@ -39,11 +39,12 @@
       // Defaults and limits are SPEC.md's (also the openapi.yaml CreateMatchRequest ones).
       const maxRounds = 120;
       const roundsMessage = 'A whole number of rounds, 1 to ' + maxRounds;
+      // Order and helper text match the Figma "Host — Create match" screen.
       const fieldSpecs = [
         { name: 'totalRounds', label: 'Rounds', value: '12', helper: ui.matchLengthLabel(12) },
-        { name: 'maxPlayers', label: 'Max players', value: '8', helper: '2 to 8' },
-        { name: 'startingCoins', label: 'Starting coins', value: '25' },
-        { name: 'roundCoinIncome', label: 'Coins per round', value: '5' },
+        { name: 'startingCoins', label: 'Starting coins', value: '25', helper: 'Default 25' },
+        { name: 'roundCoinIncome', label: 'Coins per round', value: '5', helper: 'Default 5' },
+        { name: 'maxPlayers', label: 'Max players', value: '8', helper: '2–8 players' },
       ];
       const fields = {};
       for (const spec of fieldSpecs) {
