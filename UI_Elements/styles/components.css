@@ -57,6 +57,12 @@ body {
   text-transform: uppercase;
   white-space: nowrap;
 }
+/* Size=Large (Figma Badge): 20px bold, about 44px tall, for the central display. */
+.badge--large {
+  padding: var(--spacing-xs) var(--spacing-md);
+  font: 700 20px/28px var(--font-family);
+  letter-spacing: 1px;
+}
 .badge--accent  { background: var(--color-bg-accent-subtle);  color: var(--color-text-accent); }
 .badge--success { background: var(--color-bg-success-subtle); color: var(--color-text-success); }
 .badge--danger  { background: var(--color-bg-danger-subtle);  color: var(--color-text-danger); }
@@ -215,7 +221,22 @@ body {
 .item-card__points { display: flex; align-items: baseline; gap: 6px; }
 .item-card__points-value { font: 700 64px/72px var(--font-family); letter-spacing: -1px; color: var(--color-text-coin); font-variant-numeric: tabular-nums; }
 .item-card__points-unit { font: 600 14px/20px var(--font-family); color: var(--color-text-muted); }
-.item-card__tags { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+/* Rounds left: boxed big number + small caption (Figma "Rounds Left"). */
+.rounds-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+}
+.rounds-left__count { font: 700 32px/36px var(--font-family); font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
+.rounds-left__label { font: 600 12px/16px var(--font-family); color: var(--color-text-muted); }
+.rounds-left--last { background: var(--color-bg-warning-subtle); border-color: var(--color-bg-warning); }
+.rounds-left--last .rounds-left__count { color: var(--color-text-warning); }
 .item-card__divider { height: 1px; background: var(--color-border-default); }
 .item-card__bid { display: flex; flex-direction: column; gap: var(--spacing-2xs); }
 .item-card__bid-label { font: 600 12px/16px var(--font-family); letter-spacing: 0.5px; text-transform: uppercase; color: var(--color-text-muted); }

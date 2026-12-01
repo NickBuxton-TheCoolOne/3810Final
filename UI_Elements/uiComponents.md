@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | Match timer | Countdown to match end | `matchEndsAt`, `serverTime` | §1.1, §7 |
 | Round timer + round number | 15-second countdown and "Round N / total" | `roundEndsAt`, `currentRound` | §1.1, §7 |
-| Item card (one per open item) | Points value, rounds-left badge, current bid + holder nickname ("No bids" at 0), highlight when newly spawned | `openItems[]` | AC-6, AC-7 |
+| Item card (one per open item) | Points value, rounds left as a boxed big number with a small "rounds left" caption (warning colours on the last round), current bid + holder nickname ("No bids" at 0; a newly spawned item shows the New tag there instead), highlight when newly spawned | `openItems[]` | AC-6, AC-7 |
 | Winner reveal | Winner nickname + winning total, or "No winner", when an item closes | `closedItems[]` | AC-8 |
 | Live standings | Players ranked by score (no coins: `/state` doesn't expose them) | `players[]` | AC-10 |
 | End match button | Ends the match early, with a confirm step | `POST /api/matches/{matchId}/end` | AC-15 |

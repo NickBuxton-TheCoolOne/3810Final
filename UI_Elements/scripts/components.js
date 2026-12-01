@@ -146,9 +146,15 @@
     return node;
   }
 
-  /** Badge. tone: neutral | accent | success | danger | warning | coin | info. */
-  function badge({ label, tone = 'neutral' } = {}) {
-    return el('span', 'badge' + (tone === 'neutral' ? '' : ' badge--' + tone), label);
+  /**
+   * Badge. tone: neutral | accent | success | danger | warning | coin | info.
+   * size: small (default) | large — large reads from across the room on the central display.
+   */
+  function badge({ label, tone = 'neutral', size = 'small' } = {}) {
+    const classes = ['badge'];
+    if (tone !== 'neutral') classes.push('badge--' + tone);
+    if (size === 'large') classes.push('badge--large');
+    return el('span', classes.join(' '), label);
   }
 
   /**
@@ -304,8 +310,17 @@
     if (isNew) classes.push('item-card--new');
     else if (lastRound) classes.push('item-card--last-round');
 
-    const tags = [badge({ label: roundsLeftLabel(item.roundsLeft), tone: lastRound ? 'warning' : 'neutral' })];
-    if (isNew) tags.unshift(badge({ label: 'New', tone: 'accent' }));
+    // Rounds left: a boxed big number with a small caption, readable from across the
+    // room (Figma "Rounds Left" component).
+    const roundsBox = el('div', 'rounds-left' + (lastRound ? ' rounds-left--last' : ''), [
+      el('span', 'rounds-left__count', item.roundsLeft),
+      el('span', 'rounds-left__label', lastRound ? 'last round' : 'rounds left'),
+    ]);
+    roundsBox.setAttribute('aria-label', roundsLeftLabel(item.roundsLeft));
+
+    // A new item has no bids yet, so its bid area shows the New tag instead of "No bids".
+    let bidContent;
+    if (noBids) bidContent = isNew ? badge({ label: 'New', tone: 'accent', size: 'large' }) : el('span', 'item-card__amount', 'No bids');
 
     return el('article', classes.join(' '), [
       el('div', 'item-card__header', [
@@ -313,13 +328,13 @@
           el('span', 'item-card__points-value', item.pointValue),
           el('span', 'item-card__points-unit', 'pts'),
         ]),
-        el('div', 'item-card__tags', tags),
+        roundsBox,
       ]),
       el('div', 'item-card__divider'),
       el('div', 'item-card__bid', [
         el('span', 'item-card__bid-label', 'Current bid'),
         el('div', 'item-card__bid-row', noBids
-          ? el('span', 'item-card__amount', 'No bids')
+          ? bidContent
           : [
             el('span', 'item-card__amount', item.currentBid),
             el('span', 'item-card__holder', item.currentBidHolder ? item.currentBidHolder.nickname : ''),
