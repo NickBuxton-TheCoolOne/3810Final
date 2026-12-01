@@ -1,6 +1,6 @@
 # index.md — Repository Resource Directory
 
-> **STATUS: STUB.** Lists what exists and what the layout expects. Update this file
+> Lists what exists and what the layout expects. Update this file
 > whenever a file is created, moved or deleted (`AGENTS.md` §1). Check it here before
 > creating a new file.
 
@@ -11,13 +11,13 @@ Legend: ✅ exists · 📝 stub, needs content · ⬜ not yet created
 | Status | Path | Purpose |
 | --- | --- | --- |
 | ✅ | `readme.md` | Setup instructions & agentic toolstack |
-| 📝 | `SPEC.md` | Source of truth: scope, stories, acceptance criteria |
+| ✅ | `SPEC.md` | Source of truth: scope, stories, acceptance criteria |
 | ✅ | `AGENTS.md` | Agent rules, guardrails, coding conventions |
-| 📝 | `CLAUDE.md` | Pointer to `AGENTS.md` (keep the two in sync) |
-| 📝 | `index.md` | This directory |
-| 📝 | `openapi.yaml` | Authoritative REST contract |
-| 📝 | `package.json` | Dependencies & npm scripts |
-| 📝 | `.env.example` | Required environment variables |
+| ✅ | `CLAUDE.md` | Pointer to `AGENTS.md` (keep the two in sync) |
+| ✅ | `index.md` | This directory |
+| ✅ | `openapi.yaml` | Authoritative REST contract |
+| ✅ | `package.json` | Dependencies & npm scripts |
+| ✅ | `.env.example` | Required environment variables |
 | ✅ | `.gitignore` | Ignore rules (`.env` ignored, `.env.example` kept) |
 
 ## `db/`
@@ -48,7 +48,7 @@ Scripts are strictly ordered, never edited after they ship; add a new numbered f
 
 | Status | Path | Purpose |
 | --- | --- | --- |
-| 📝 | `js/server.js` | Fastify bootstrap; `app.db` / `app.queue` wired, closed on shutdown; registers the `auth`, `admin`, `leaderboard` and `matches` route plugins |
+| ✅ | `js/server.js` | Fastify bootstrap; `app.db` / `app.queue` wired, closed on shutdown; registers the `auth`, `admin`, `leaderboard` and `matches` route plugins |
 | ✅ | `js/config/db.js` | Shared `mssql` connection pool (`getPool`, `closePool`) |
 | ✅ | `js/config/queue.js` | Redis connections and the `roundResolution` BullMQ queue |
 | ✅ | `js/api/auth.js` | Staff login route |
@@ -57,7 +57,7 @@ Scripts are strictly ordered, never edited after they ship; add a new numbered f
 | ✅ | `js/api/admin.js` | Admin routes: `listHosts`, `createHost`, `disableHost` |
 | ✅ | `js/api/leaderboard.js` | All-time leaderboard route |
 | ✅ | `js/api/matches.js` | Match routes (create, join, start, state, bid, end, results) |
-| 📝 | `js/TestingScripts/` | Jest route, RBAC and worker tests — `admin`, `authHooks`, `healthz`, `leaderboard`, `matches`, `roundResolutionWorker` (`*.test.js`) |
+| ✅ | `js/TestingScripts/` | Jest route, RBAC, worker and OpenAPI contract tests — `admin`, `authHooks`, `healthz`, `leaderboard`, `matches`, `openapi`, `roundResolutionWorker` (`*.test.js`); `openapi.test.js` checks every documented response against `openapi.yaml` (`npm run test:contract`) |
 
 ## `UI_Elements/`
 
@@ -75,7 +75,7 @@ Scripts are strictly ordered, never edited after they ship; add a new numbered f
 | ✅ | `UI_Elements/scripts/api.js` | REST client, per-tab player/staff sessions, `/state` poller with server-clock offset |
 | ✅ | `UI_Elements/scripts/staffHeader.js` | Shared staff header (role badge, links, sign out) |
 | ✅ | `UI_Elements/styles/screens.css` | Page layouts for the screens |
-| 📝 | `UI_Elements/uiComponents.md` | Checklist of required UI components per screen, mapped to spec ACs |
+| ✅ | `UI_Elements/uiComponents.md` | Checklist of required UI components per screen, mapped to spec ACs |
 | ✅ | `UI_Elements/styles/tokens.css` | Design tokens copied from the Figma file (colours, spacing, radius, effects, text-style classes) |
 | ✅ | `UI_Elements/styles/components.css` | Styles for every Figma component and its variants |
 | ✅ | `UI_Elements/scripts/components.js` | DOM builders for each component (`window.bidwarsUi`); pure bid/timer helpers are also `module.exports` for Jest |
@@ -85,7 +85,7 @@ Scripts are strictly ordered, never edited after they ship; add a new numbered f
 
 | Status | Path | Purpose |
 | --- | --- | --- |
-| 📝 | `prompts/system_prompt.md` | Orientation & persona for AI sessions |
+| ✅ | `prompts/system_prompt.md` | Orientation & persona for AI sessions |
 
 ## Conventions
 

@@ -1,6 +1,6 @@
 # uiComponents.md — Required UI Components
 
-> **STATUS: DRAFT.** A checklist of every UI component the game needs, taken from
+> A checklist of every UI component the game needs, taken from
 > `SPEC.md` and the `/state` schema in `openapi.yaml`. Build to the Figma designs
 > (`AGENTS.md` §2). If this list and `SPEC.md` disagree, `SPEC.md` wins.
 

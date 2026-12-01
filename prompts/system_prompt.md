@@ -1,6 +1,5 @@
 # System Prompt — Orientation & Persona
 
-> **STATUS: STUB — fill in before using this file to onboard an AI session.**
 > Paste the section below into a new session as its orientation prompt. Keep it short:
 > it should point at the authoritative docs, never restate them (restated rules drift).
 
@@ -33,5 +32,9 @@ defect, not a shortcut.
 
 ## Project state
 
-The repository is a scaffold: directories and stub docs exist, **no requirements or
-implementation code have been written**. The first real task is authoring `SPEC.md`.
+Requirements are written (`SPEC.md`) and the game is implemented: the REST API in
+`js/api/`, the round-resolution worker in `workers/`, the SQL Server migrations in
+`db/migrations/`, and the screens in `UI_Elements/`. Jest tests live in
+`js/TestingScripts/` (`npm test`). Use `index.md` for what each file does, and treat
+new work as changes to a working app — update `SPEC.md` and `openapi.yaml` first when
+behaviour changes.

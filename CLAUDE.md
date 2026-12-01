@@ -1,6 +1,6 @@
 # CLAUDE.md — Same Rules As AGENTS.md
 
-> **STATUS: STUB — deliberately a pointer, not a second copy.**
+> **Deliberately a pointer, not a second copy.**
 
 This project keeps its engineering rules in **[`AGENTS.md`](./AGENTS.md)** so that
 every AI tool reads one file instead of two that can drift apart. `AGENTS.md` is

@@ -3,7 +3,7 @@
 /**
  * js/server.js — Fastify application bootstrap & plugin registration.
  *
- * STATUS: STUB. Wires up the pieces AGENTS.md §2 locks and registers the `auth`,
+ * Wires up the pieces AGENTS.md §2 locks and registers the `auth`,
  * `admin`, `leaderboard` and `matches` route plugins from js/api/. Add new route
  * plugins under js/api/ and require them in buildApp() below.
  */
@@ -57,11 +57,7 @@ async function buildApp({ dbModule = db, queueModule = queue } = {}) {
   await app.register(require('./api/leaderboard'));
   await app.register(require('./api/matches'));
 
-  app.get('/healthz', async () => ({
-    status: 'ok',
-    // Placeholder payload — no match/round state is defined yet.
-    stub: true,
-  }));
+  app.get('/healthz', async () => ({ status: 'ok' }));
 
   return app;
 }
