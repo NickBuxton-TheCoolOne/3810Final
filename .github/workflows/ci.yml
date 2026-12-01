@@ -113,7 +113,8 @@ jobs:
         run: |
           container=${{ job.services.mssql.id }}
           docker cp db/migrations "$container:/tmp/migrations"
-          run_sql() { docker exec "$container" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$DB_PASSWORD" -C -b "$@"; }
+          # -I turns QUOTED_IDENTIFIER on (sqlcmd defaults it off); the filtered index in 0002 needs it.
+          run_sql() { docker exec "$container" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$DB_PASSWORD" -C -b -I "$@"; }
           run_sql -Q "CREATE DATABASE $DB_NAME"
           for file in db/migrations/*.sql; do
             echo "Applying $file"

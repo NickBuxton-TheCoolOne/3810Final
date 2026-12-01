@@ -39,6 +39,13 @@ rounds to build the highest score before the match ends.
 
 4. Run the database migrations in `db/migrations/` in numeric order
    (0001–0007) with `sqlcmd` or SSMS — the scripts use `GO` batch separators.
+   With `sqlcmd`, pass `-I`: it turns `QUOTED_IDENTIFIER` on, which the filtered
+   index in `0002` requires (SSMS has it on already). Without it, 0002 fails with
+   "CREATE INDEX failed because the following SET options have incorrect settings".
+
+   ```powershell
+   sqlcmd -S localhost -d <database> -U <user> -P <password> -C -b -I -i db/migrations/0001_createStaffAccount.sql
+   ```
 
 5. Create an admin account (admins are never created through the API or UI):
 
