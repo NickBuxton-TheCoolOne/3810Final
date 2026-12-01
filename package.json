@@ -14,7 +14,9 @@
     "worker": "node --env-file=.env workers/roundResolutionWorker.js",
     "seed:admin": "node --env-file=.env db/seeds/seedAdmin.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
-    "test:contract": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --testPathPatterns=openapi"
+    "test:contract": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --testPathPatterns=openapi",
+    "test:e2e": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --testPathPatterns=e2e",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@fastify/static": "^10.1.12",
@@ -24,6 +26,9 @@
     "mssql": "^12.8.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "jest": "^30.5.2",
     "jest-openapi": "^0.14.2",
     "supertest": "^7.3.2"

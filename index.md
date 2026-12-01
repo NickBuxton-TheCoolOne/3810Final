@@ -19,6 +19,8 @@ Legend: ✅ exists · 📝 stub, needs content · ⬜ not yet created
 | ✅ | `package.json` | Dependencies & npm scripts |
 | ✅ | `.env.example` | Required environment variables |
 | ✅ | `.gitignore` | Ignore rules (`.env` ignored, `.env.example` kept) |
+| ✅ | `eslint.config.js` | ESLint rules for all JavaScript (`npm run lint`) |
+| ✅ | `.github/workflows/ci.yml` | CI: `test` job (syntax check, lint, Jest) and `e2e` job (real SQL Server + Redis) |
 
 ## `db/`
 
@@ -57,7 +59,7 @@ Scripts are strictly ordered, never edited after they ship; add a new numbered f
 | ✅ | `js/api/admin.js` | Admin routes: `listHosts`, `createHost`, `disableHost` |
 | ✅ | `js/api/leaderboard.js` | All-time leaderboard route |
 | ✅ | `js/api/matches.js` | Match routes (create, join, start, state, bid, end, results) |
-| ✅ | `js/TestingScripts/` | Jest route, RBAC, worker and OpenAPI contract tests — `admin`, `authHooks`, `healthz`, `leaderboard`, `matches`, `openapi`, `roundResolutionWorker` (`*.test.js`); `openapi.test.js` checks every documented response against `openapi.yaml` (`npm run test:contract`) |
+| ✅ | `js/TestingScripts/` | Jest route, RBAC, worker and OpenAPI contract tests — `admin`, `auth`, `authHooks`, `components` (frontend helpers), `e2e`, `healthz`, `leaderboard`, `matches`, `openapi`, `roundResolutionWorker` (`*.test.js`); `e2e.test.js` needs a running server and is skipped unless `E2E_BASE_URL` is set (`npm run test:e2e`); `openapi.test.js` checks every documented response against `openapi.yaml` (`npm run test:contract`) |
 
 ## `UI_Elements/`
 

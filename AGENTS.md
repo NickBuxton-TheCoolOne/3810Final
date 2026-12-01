@@ -20,7 +20,8 @@ Do NOT introduce unapproved frameworks, ORMs, or TypeScript without explicit app
 - **Background Queue:** BullMQ (`bullmq`) backed by Redis (`ioredis`).
 - **Live Client Updates:** Fast HTTP polling (`300ms–500ms` intervals) on `GET /api/matches/:matchId/state` returning server UTC timestamps (`roundEndsAt`) for drift-free client countdowns.
 - **Frontend:** Vanilla HTML, CSS, and JavaScript inside `UI_Elements/` matching the Figma designs.
-- **Testing:** Jest (`jest`) + Supertest (`supertest`) + `jest-openapi` for automated OpenAPI contract and RBAC tests.
+- **Testing:** Jest (`jest`) + Supertest (`supertest`) + `jest-openapi` for automated OpenAPI contract and RBAC tests. CI also runs an end-to-end test against real SQL Server and Redis (`js/TestingScripts/e2e.test.js`).
+- **Linting:** ESLint (`eslint`, `@eslint/js`, `globals`) configured in `eslint.config.js`; `npm run lint` must pass (CI runs it).
 
 ---
 

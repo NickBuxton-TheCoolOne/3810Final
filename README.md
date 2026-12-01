@@ -62,6 +62,10 @@ the project does not use `dotenv`.
 | `npm run seed:admin -- <username>` | Create an admin account (prompts for the password) |
 | `npm test` | Run all Jest tests |
 | `npm run test:contract` | Run only the OpenAPI contract tests |
+| `npm run test:e2e` | Run the end-to-end test against a running server and worker (skipped unless `E2E_BASE_URL` is set; see the file header) |
+| `npm run lint` | Lint every JavaScript file with ESLint |
+
+CI (`.github/workflows/ci.yml`) runs on every push and pull request to `main`. The `test` job syntax-checks and lints all JavaScript and runs the Jest tests. The `e2e` job starts SQL Server and Redis containers, applies the migrations, seeds an admin, starts the server and worker, and runs `npm run test:e2e`.
 
 ## Agentic toolstack
 

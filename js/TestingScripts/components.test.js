@@ -1,0 +1,175 @@
+'use strict';
+// Unit tests for the pure (no-DOM) helpers in UI_Elements/scripts/components.js.
+// Under Node the file exports only these helpers; the DOM builders need a browser.
+
+const {
+  formatClock, minBidToLead, checkBid, bidStatus, roundsLeftLabel, initialOf, playerColor, niceMax,
+} = require('../../UI_Elements/scripts/components');
+
+describe('formatClock', () => {
+  test.each([
+    [0, '0:00'],
+    [-500, '0:00'],
+    [1, '0:01'],
+    [999, '0:01'],
+    [1000, '0:01'],
+    [1001, '0:02'],
+    [7000, '0:07'],
+    [59999, '1:00'],
+    [60000, '1:00'],
+    [61000, '1:01'],
+    [180000, '3:00'],
+    [1800000, '30:00'],
+  ])('%i ms -> %s', (ms, text) => {
+    expect(formatClock(ms)).toBe(text);
+  });
+
+  test('rounds up, so 0:00 only shows once time is up', () => {
+    expect(formatClock(1)).not.toBe('0:00');
+  });
+});
+
+describe('minBidToLead', () => {
+  test.each([
+    [0, 0, 1],
+    [0, undefined, 1],
+    [5, 0, 6],
+    [9, 4, 6],
+    [9, 9, 1],
+    [9, 20, 1],
+  ])('current bid %i, my total %p -> %i', (currentBid, myTotal, min) => {
+    expect(minBidToLead(currentBid, myTotal)).toBe(min);
+  });
+
+  test('the minimum always passes checkBid when affordable', () => {
+    for (const [currentBid, myTotal] of [[0, 0], [5, 0], [9, 4], [9, 9]]) {
+      const amount = minBidToLead(currentBid, myTotal);
+      expect(checkBid({ amount, coins: 100, currentBid, myTotal, myBidThisRound: false }).ok).toBe(true);
+      if (amount > 1) {
+        expect(checkBid({ amount: amount - 1, coins: 100, currentBid, myTotal, myBidThisRound: false }).reason)
+          .toBe('tooLow');
+      }
+    }
+  });
+});
+
+describe('checkBid', () => {
+  const base = { amount: 6, coins: 10, currentBid: 5, myTotal: 0, myBidThisRound: false };
+  const reason = (overrides) => checkBid({ ...base, ...overrides }).reason;
+
+  test('accepts a whole, affordable bid that lifts my total above the current bid', () => {
+    expect(checkBid(base)).toEqual({ ok: true, reason: null });
+  });
+
+  test('accepts the amount as a string, as typed into an input', () => {
+    expect(checkBid({ ...base, amount: '6' }).ok).toBe(true);
+  });
+
+  test('accepts spending every coin', () => {
+    expect(checkBid({ ...base, amount: 10 }).ok).toBe(true);
+  });
+
+  test('counts earlier bids toward the total (cumulative bidding)', () => {
+    expect(reason({ amount: 2, myTotal: 4 })).toBeNull();
+    expect(reason({ amount: 1, myTotal: 4 })).toBe('tooLow');
+  });
+
+  test.each([
+    ['pending', { myBidThisRound: true }],
+    ['empty', { amount: '' }],
+    ['empty', { amount: null }],
+    ['empty', { amount: undefined }],
+    ['notWholeNumber', { amount: 2.5 }],
+    ['notWholeNumber', { amount: 'abc' }],
+    ['belowOne', { amount: 0 }],
+    ['belowOne', { amount: -3 }],
+    ['cantAfford', { amount: 11 }],
+    ['tooLow', { amount: 5 }],
+    ['tooLow', { amount: 3, myTotal: 2 }],
+  ])('%s for %j', (expected, overrides) => {
+    expect(checkBid({ ...base, ...overrides })).toEqual({ ok: false, reason: expected });
+  });
+
+  test('a pending bid wins over every other reason', () => {
+    expect(reason({ myBidThisRound: true, amount: '' })).toBe('pending');
+  });
+});
+
+describe('bidStatus', () => {
+  const me = 'p1';
+  test.each([
+    ['pending', { myBidThisRound: true, myTotal: 5, currentBidHolder: { playerId: 'p2' } }],
+    ['open', { myBidThisRound: false, myTotal: 0, currentBidHolder: null }],
+    ['open', { myBidThisRound: false, myTotal: undefined, currentBidHolder: { playerId: 'p2' } }],
+    ['leading', { myBidThisRound: false, myTotal: 5, currentBidHolder: { playerId: 'p1' } }],
+    ['outbid', { myBidThisRound: false, myTotal: 5, currentBidHolder: { playerId: 'p2' } }],
+    ['outbid', { myBidThisRound: false, myTotal: 5, currentBidHolder: null }],
+  ])('%s for %j', (expected, item) => {
+    expect(bidStatus(item, me)).toBe(expected);
+  });
+});
+
+describe('roundsLeftLabel', () => {
+  test.each([
+    [0, 'Last round'],
+    [1, 'Last round'],
+    [2, '2 rounds left'],
+    [5, '5 rounds left'],
+  ])('%i -> %s', (roundsLeft, label) => {
+    expect(roundsLeftLabel(roundsLeft)).toBe(label);
+  });
+});
+
+describe('initialOf', () => {
+  test.each([
+    ['alice', 'A'],
+    ['  bob', 'B'],
+    ['Émile', 'É'],
+    ['😀party', '😀'],
+    ['', '?'],
+    ['   ', '?'],
+    [null, '?'],
+    [undefined, '?'],
+  ])('%p -> %s', (nickname, initial) => {
+    expect(initialOf(nickname)).toBe(initial);
+  });
+});
+
+describe('playerColor', () => {
+  const colors = Array.from({ length: 8 }, (_, i) => playerColor(i));
+
+  test('gives the first 8 players different colours', () => {
+    expect(new Set(colors).size).toBe(8);
+    for (const c of colors) expect(c).toMatch(/^var\(--color-[a-z-]+\)$/);
+  });
+
+  test('wraps around after 8 players', () => {
+    expect(playerColor(8)).toBe(colors[0]);
+    expect(playerColor(17)).toBe(colors[1]);
+  });
+
+  test('never returns undefined for a negative index', () => {
+    expect(playerColor(-1)).toBe(colors[7]);
+  });
+});
+
+describe('niceMax', () => {
+  test.each([
+    [0, 10],
+    [-5, 10],
+    [1, 10],
+    [10, 10],
+    [11, 20],
+    [50, 50],
+    [51, 100],
+    [200, 200],
+    [201, 300],
+    [950, 1000],
+  ])('%i -> %i', (value, max) => {
+    expect(niceMax(value)).toBe(max);
+  });
+
+  test('is never below the value it is given', () => {
+    for (let v = 1; v <= 500; v += 7) expect(niceMax(v)).toBeGreaterThanOrEqual(v);
+  });
+});
