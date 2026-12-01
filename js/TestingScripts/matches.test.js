@@ -252,6 +252,20 @@ describe('POST /api/matches/:matchId/start', () => {
     expect(res.statusCode).toBe(400);
   });
 
+  test('401 without a token, before any transaction starts', async () => {
+    const res = await start(null);
+    expect(res.statusCode).toBe(401);
+    expect(db.sql.Transaction.instances).toHaveLength(0);
+    expect(queue.enqueueRoundResolution).not.toHaveBeenCalled();
+  });
+
+  test('403 for a player of the match, before any transaction starts', async () => {
+    const res = await start(playerToken());
+    expect(res.statusCode).toBe(403);
+    expect(db.sql.Transaction.instances).toHaveLength(0);
+    expect(queue.enqueueRoundResolution).not.toHaveBeenCalled();
+  });
+
   test('404 when the match does not exist', async () => {
     global.fakeSql.results.push({ recordset: [] });
     const res = await start(staffToken(hostId));
