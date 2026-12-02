@@ -3,7 +3,7 @@
 // Under Node the file exports only these helpers; the DOM builders need a browser.
 
 const {
-  roundDurationMs, matchLengthLabel, formatClock, minBidToLead, checkBid, bidStatus, roundsLeftLabel, initialOf, playerColor, niceMax,
+  roundDurationMs, matchLengthLabel, formatClock, minBidToLead, stepBid, checkBid, bidStatus, roundsLeftLabel, initialOf, playerColor, niceMax,
 } = require('../../UI_Elements/scripts/components');
 
 describe('formatClock', () => {
@@ -73,6 +73,60 @@ describe('minBidToLead', () => {
       if (amount > 1) {
         expect(checkBid({ amount: amount - 1, coins: 100, currentBid, myTotal, myBidThisRound: false }).reason)
           .toBe('tooLow');
+      }
+    }
+  });
+});
+
+describe('stepBid (quick-bid stepper, AC-22)', () => {
+  // current bid 9, my total 4: the smallest bid that takes the lead is 6.
+  const base = { currentBid: 9, myTotal: 4, coins: 20 };
+  const step = (amount, delta) => stepBid({ ...base, amount, delta });
+
+  test('prefills the smallest bid that takes the lead', () => {
+    expect(step('', 0)).toBe(6);
+    expect(step(undefined, 0)).toBe(6);
+    expect(step('abc', 0)).toBe(6);
+    expect(stepBid({ currentBid: 0, myTotal: 0, coins: 25 })).toBe(1);
+  });
+
+  test('+ and − move by one', () => {
+    expect(step('8', 1)).toBe(9);
+    expect(step('8', -1)).toBe(7);
+  });
+
+  test('never goes below the smallest bid that takes the lead', () => {
+    expect(step('6', -1)).toBe(6);
+    expect(step('2', 0)).toBe(6);
+  });
+
+  test('never goes above the player\'s coins', () => {
+    expect(step('19', 5)).toBe(20);
+    expect(step('50', 0)).toBe(20);
+  });
+
+  test('+1 / +5 chips add to the amount; Max bids every coin', () => {
+    expect(step('6', 1)).toBe(7);
+    expect(step('6', 5)).toBe(11);
+    expect(step('6', Infinity)).toBe(20);
+    expect(step('', 5)).toBe(11);
+  });
+
+  test('starts from the typed amount when it is a whole number', () => {
+    expect(step(10, 1)).toBe(11);
+    expect(step('7.5', 1)).toBe(7);
+  });
+
+  test('null when even the smallest leading bid is unaffordable', () => {
+    expect(stepBid({ currentBid: 30, myTotal: 0, coins: 9, amount: '', delta: 0 })).toBeNull();
+    expect(stepBid({ currentBid: 30, myTotal: 0, coins: 9, amount: '5', delta: Infinity })).toBeNull();
+  });
+
+  test('every amount it returns passes checkBid', () => {
+    for (const [currentBid, myTotal, coins] of [[0, 0, 25], [9, 4, 20], [12, 12, 3], [5, 0, 6]]) {
+      for (const delta of [0, 1, -1, 5, Infinity]) {
+        const amount = stepBid({ currentBid, myTotal, coins, amount: '', delta });
+        expect(checkBid({ amount, coins, currentBid, myTotal, myBidThisRound: false }).ok).toBe(true);
       }
     }
   });

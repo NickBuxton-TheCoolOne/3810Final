@@ -85,9 +85,15 @@
 .display__side .winner-reveal { width: 100%; }
 .display__side .standings-row { width: 100%; }
 
-/* ---------- Player screen ---------- */
+/* ---------- Player screen (mobile-first: US-12, AC-22) ---------- */
+/* Header + timers stick to the top, so coins stay in the top-right corner. */
+.player-top { position: sticky; top: 0; z-index: 10; background: var(--color-bg-canvas); }
+.player-top__stats { flex-wrap: nowrap; }
+.player-top__timers { display: flex; gap: var(--spacing-sm); padding: 0 var(--spacing-xl) var(--spacing-md); }
+.player-top__timers .timer { flex: 1 1 0; width: auto; max-width: 320px; }
 .play { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--spacing-lg); align-items: start; }
 .play__items { display: flex; flex-direction: column; gap: var(--spacing-md); }
+.play__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--spacing-md); }
 .play__side { display: flex; flex-direction: column; gap: var(--spacing-md); }
 .my-bid { display: flex; align-items: center; gap: var(--spacing-sm); padding: var(--spacing-sm) var(--spacing-md); border-radius: var(--radius-md); background: var(--color-bg-raised); }
 .my-bid__points { font: 700 18px/24px var(--font-family); color: var(--color-text-coin); }
@@ -105,6 +111,26 @@
 @media (max-width: 1000px) {
   .lobby, .display, .play, .results, .admin { grid-template-columns: 1fr; }
   .app-header, .app-main { padding-left: var(--spacing-md); padding-right: var(--spacing-md); }
-  .bid-row { flex-wrap: wrap; }
+  .player-top__timers { padding-left: var(--spacing-md); padding-right: var(--spacing-md); }
   .timer { width: 200px; }
+}
+
+/* Phones: one column, compact top bar with coins pinned top-right (AC-22). */
+@media (max-width: 600px) {
+  .player-top .app-header { flex-wrap: nowrap; gap: var(--spacing-xs); padding: var(--spacing-sm) var(--spacing-md); }
+  /* Room for the nickname next to score and coins; the logo link is not needed mid-match. */
+  .player-top .app-header__brand { display: none; }
+  .player-top #meChip { min-width: 0; overflow: hidden; }
+  .player-top .player-chip { max-width: 100%; white-space: nowrap; padding: var(--spacing-2xs) var(--spacing-sm) var(--spacing-2xs) var(--spacing-2xs); }
+  .player-top .player-chip > :last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .player-top__stats { gap: var(--spacing-xs); }
+  .player-top .stat { gap: var(--spacing-xs); padding: var(--spacing-2xs) var(--spacing-sm); }
+  .player-top .stat__icon { width: 28px; height: 28px; font-size: 16px; }
+  .player-top .stat__label { font-size: 10px; line-height: 12px; }
+  .player-top .stat__value { font-size: 20px; line-height: 24px; }
+  .player-top__timers { gap: var(--spacing-xs); padding: 0 var(--spacing-md) var(--spacing-sm); }
+  .player-top__timers .timer { gap: var(--spacing-2xs); padding: var(--spacing-xs) var(--spacing-sm); }
+  .player-top__timers .timer__time { font-size: 20px; line-height: 24px; }
+  .play__list { grid-template-columns: minmax(0, 1fr); }
+  .section-title { flex-wrap: wrap; font-size: 20px; line-height: 28px; }
 }

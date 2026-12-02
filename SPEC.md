@@ -1,6 +1,6 @@
 # SPEC.md — Scope, User Stories & Acceptance Criteria
 
-> **STATUS: DRAFT v0.6 — requirements written; no open questions.**
+> **STATUS: DRAFT v0.7 — requirements written; no open questions.**
 > Per `AGENTS.md` §1 this file is the single source of truth. Nothing outside it may
 > be designed or built. Values marked *(default)* are assumptions agreed in the
 > requirements interview and can be tuned without changing the design.
@@ -158,6 +158,9 @@ were added from the requirements interview.
   any match early.
 - **US-11 — Results graphs.** As a player, I want to see graphs and scores so I
   can see who won, by how much, and how everyone performed over the game.
+- **US-12 — Bid from my phone.** As a player on a phone, I want my coins always in
+  view and each item easy to read and bid on with my thumb, so I can bid quickly
+  before the round ends.
 
 ## 6. Acceptance Criteria
 
@@ -193,6 +196,7 @@ are built.
 | AC-19 | US-11 | The results include each player's score after every round, from round 0 (score 0) to the final round. The last value equals the player's final score, and each step up equals the `pointValue` of an item they won in that round. | same |
 | AC-20 | US-11 | The results screen draws a line graph of score against round number, one line per player labelled with their nickname, next to the final scoreboard. It is drawn with plain SVG or canvas in `UI_Elements/`, since `AGENTS.md` §2 allows no chart library. Only players of that match, and its host or an admin, can view it. | UI test + `GET /api/matches/{matchId}/results` |
 | AC-21 | US-10 | An admin can list Host accounts, create one, and disable it. The list returns every Host (never Admins) with its ID, username and whether it is active, ordered by username. The create request has no role field, so it always makes a Host. A disabled Host cannot log in, and its existing tokens stop working. Hosts and players get `403`. | `GET /api/admin/hosts`, `POST /api/admin/hosts`, `POST /api/admin/hosts/{hostId}/disable` |
+| AC-22 | US-12 | On a phone-sized screen the player screen fits the width with no sideways scrolling. The player's coins stay visible in the top-right corner while scrolling. Each item's point value is the largest text on it, and its current bid and the player's own total are shown as large numbers. A bid can be entered with large tap targets (step buttons and quick amounts, prefilled with the smallest amount that takes the lead) as well as by typing. The screen does not show a separate "minimum to lead" figure. | player screen + UI test |
 
 ## 7. Non-Functional Requirements
 

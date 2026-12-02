@@ -20,6 +20,7 @@
   function showView(name) {
     for (const [key, node] of Object.entries(views)) node.hidden = key !== name;
     $('hud').hidden = name !== 'running';
+    $('timers').hidden = name !== 'running';
   }
 
   $('meChip').append(ui.playerChip({ nickname: session.nickname }, { isMe: true }));
@@ -32,7 +33,9 @@
   const score = ui.stat({ type: 'score', value: 0 });
   const roundTimer = ui.timer({ type: 'round', label: 'Round' });
   const matchTimer = ui.timer({ type: 'match', label: 'Match' });
-  $('hud').append(coins.element, score.element, roundTimer.element, matchTimer.element);
+  // Coins last, so they sit in the top-right corner (AC-22); timers get their own strip.
+  $('hud').append(score.element, coins.element);
+  $('timers').append(roundTimer.element, matchTimer.element);
 
   let lastState = null;
   let statsReady = false;

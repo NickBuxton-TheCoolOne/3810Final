@@ -67,6 +67,20 @@
   }
 
   /**
+   * Quick-bid stepper (AC-22): the amount after adding `delta` (a step button or a
+   * quick-amount chip; Infinity for "Max"), kept between the smallest bid that takes
+   * the lead and the player's coins. An empty or non-numeric amount starts from that
+   * smallest bid, so delta 0 gives the prefill. Null when even that bid is unaffordable.
+   */
+  function stepBid({ amount, delta = 0, currentBid, myTotal, coins }) {
+    const min = minBidToLead(currentBid, myTotal);
+    if (!(coins >= min)) return null;
+    const typed = amount === '' || amount === null || amount === undefined ? NaN : Number(amount);
+    const base = Number.isInteger(typed) ? typed : min;
+    return Math.min(coins, Math.max(min, base + delta));
+  }
+
+  /**
    * Client-side bid check (AC-1, AC-2, AC-3, AC-8c). The server still decides;
    * this only keeps the Bid button off for bids that would be rejected.
    * Returns { ok, reason } where reason is one of:
@@ -394,7 +408,7 @@
 
   const bidNotes = {
     pending: 'Bid placed — wait for round end',
-    tooLow: (min) => 'Bid at least ' + min + ' to lead',
+    tooLow: 'Your total must beat the current bid',
     cantAfford: (coins) => 'You have ' + coins + ' coin' + (coins === 1 ? '' : 's'),
     notWholeNumber: 'Whole coins only',
     belowOne: 'Bid at least 1',
@@ -406,44 +420,84 @@
   };
 
   /**
-   * Bid row for the player screen (AC-1, AC-1b, AC-2, AC-3, AC-4, AC-8c).
-   * update(item, me) refreshes it from the latest poll; item is an OpenItem
-   * (with myTotal / myBidThisRound), me is MyPlayerState.
+   * Bid card for the player screen, built mobile-first (US-12, AC-22; also AC-1,
+   * AC-1b, AC-2, AC-3, AC-4, AC-8c). update(item, me) refreshes it from the latest
+   * poll; item is an OpenItem (with myTotal / myBidThisRound), me is MyPlayerState.
    * onBid(item, amount) is called with a whole-number amount that passed checkBid.
+   *
+   * The point value is the largest text. The current bid and the player's total are
+   * large numbers. The amount is entered with a − / + stepper and +1 / +5 / Max
+   * chips (big tap targets), prefilled with the smallest bid that takes the lead, or
+   * typed; there is no separate "min to lead" figure.
    */
   function bidRow(item, me, { onBid } = {}) {
-    const pointsValue = el('span', 'bid-row__points-value');
-    const tagsNode = el('div', 'bid-row__tags');
-    const currentValue = el('span', 'bid-row__number-value');
-    const totalValue = el('span', 'bid-row__number-value bid-row__number-value--accent');
-    const minValue = el('span', 'bid-row__number-value');
-    const amountInput = el('input', 'bid-row__amount');
-    Object.assign(amountInput, { type: 'number', min: '1', step: '1', inputMode: 'numeric', placeholder: 'Amount' });
+    const pointsValue = el('span', 'bid-card__points-value');
+    const roundsCount = el('span', 'rounds-left__count');
+    const roundsLabel = el('span', 'rounds-left__label');
+    const roundsBox = el('div', 'rounds-left', [roundsCount, roundsLabel]);
+    const statusNode = el('div', 'bid-card__status');
+    const currentValue = el('span', 'bid-card__number-value');
+    const currentHolder = el('span', 'bid-card__number-sub');
+    const totalValue = el('span', 'bid-card__number-value');
+
+    const stepButton = (labelText, ariaLabel, className) => {
+      const node = el('button', className, labelText);
+      node.type = 'button';
+      node.setAttribute('aria-label', ariaLabel);
+      return node;
+    };
+    const minusButton = stepButton('−', 'Bid 1 less', 'bid-card__step');
+    const plusButton = stepButton('+', 'Bid 1 more', 'bid-card__step');
+    const amountInput = el('input', 'bid-card__amount');
+    Object.assign(amountInput, { type: 'number', min: '1', step: '1', inputMode: 'numeric', enterKeyHint: 'send' });
+    amountInput.setAttribute('aria-label', 'Bid amount');
+    const quickAmounts = [['+1', 1, 'Add 1 coin'], ['+5', 5, 'Add 5 coins'], ['Max', Infinity, 'Bid all your coins']]
+      .map(([labelText, delta, ariaLabel]) => ({ delta, node: stepButton(labelText, ariaLabel, 'bid-card__chip') }));
     const bidButton = button({ label: 'Bid', size: 'large', type: 'submit' });
-    const noteNode = el('div', 'bid-row__note');
+    bidButton.classList.add('bid-card__submit');
+    const noteNode = el('div', 'bid-card__note');
     noteNode.setAttribute('aria-live', 'polite');
 
-    const number = (labelText, valueNode) => el('div', 'bid-row__number', [el('span', 'bid-row__number-label', labelText), valueNode]);
-    const form = el('form', 'bid-row', [
-      el('div', 'bid-row__points', [pointsValue, el('span', 'bid-row__points-unit', 'pts')]),
-      el('div', 'bid-row__info', [
-        tagsNode,
-        el('div', 'bid-row__numbers', [
-          number('Current bid', currentValue),
-          number('Your total', totalValue),
-          number('Min to lead', minValue),
-        ]),
+    const number = (labelText, row) => el('div', 'bid-card__number', [el('span', 'bid-card__number-label', labelText), row]);
+    const form = el('form', 'bid-card', [
+      el('div', 'bid-card__top', [
+        el('div', 'bid-card__points', [pointsValue, el('span', 'bid-card__points-unit', 'pts')]),
+        roundsBox,
       ]),
-      el('div', 'bid-row__action', [el('div', 'bid-row__controls', [amountInput, bidButton]), noteNode]),
+      statusNode,
+      el('div', 'bid-card__numbers', [
+        number('Current bid', el('div', 'bid-card__number-row', [currentValue, currentHolder])),
+        number('Your total', el('div', 'bid-card__number-row', [totalValue])),
+      ]),
+      el('div', 'bid-card__controls', [
+        el('div', 'bid-card__stepper', [minusButton, amountInput, plusButton]),
+        el('div', 'bid-card__chips', quickAmounts.map((q) => q.node)),
+        bidButton,
+        noteNode,
+      ]),
     ]);
-    amountInput.setAttribute('aria-label', 'Bid amount');
 
     let state = { item, me };
+    // True once the player steps or types; until then each poll refreshes the prefill.
+    let edited = false;
+
+    const bidInputs = () => {
+      const { item: it, me: player } = state;
+      return { currentBid: it.currentBid, myTotal: it.myTotal, coins: player.coins };
+    };
 
     function render() {
       const { item: it, me: player } = state;
       const status = bidStatus(it, player.playerId);
-      const minToLead = minBidToLead(it.currentBid, it.myTotal);
+      const pending = status === 'pending';
+      const prefill = stepBid(bidInputs());
+      if (pending || prefill === null) {
+        amountInput.value = '';
+        edited = false;
+      } else if (!edited || amountInput.value === '') {
+        amountInput.value = String(prefill);
+        edited = false;
+      }
       const check = checkBid({
         amount: amountInput.value,
         coins: player.coins,
@@ -451,40 +505,63 @@
         myTotal: it.myTotal,
         myBidThisRound: it.myBidThisRound,
       });
+      const amount = Number(amountInput.value);
+      const canBid = !pending && prefill !== null;
 
-      form.className = 'bid-row' + (status === 'leading' || status === 'outbid' ? ' bid-row--' + status : '');
+      form.className = 'bid-card' + (status === 'leading' || status === 'outbid' ? ' bid-card--' + status : '');
       pointsValue.textContent = it.pointValue;
-
-      tagsNode.replaceChildren(badge({ label: roundsLeftLabel(it.roundsLeft), tone: it.roundsLeft <= 1 ? 'warning' : 'neutral' }));
-      if (statusBadges[status]) tagsNode.append(badge(statusBadges[status]));
+      const lastRound = it.roundsLeft <= 1;
+      roundsBox.className = 'rounds-left' + (lastRound ? ' rounds-left--last' : '');
+      roundsBox.setAttribute('aria-label', roundsLeftLabel(it.roundsLeft));
+      roundsCount.textContent = it.roundsLeft;
+      roundsLabel.textContent = lastRound ? 'last round' : 'rounds left';
+      statusNode.replaceChildren(...(statusBadges[status] ? [badge(statusBadges[status])] : []));
 
       const holder = it.currentBidHolder;
-      currentValue.textContent = !it.currentBid ? 'No bids'
-        : it.currentBid + ' · ' + (holder && holder.playerId === player.playerId ? 'You' : holder ? holder.nickname : '');
+      currentValue.textContent = it.currentBid ? it.currentBid : 'No bids';
+      currentValue.className = 'bid-card__number-value' + (it.currentBid ? '' : ' bid-card__number-value--empty');
+      currentHolder.textContent = !it.currentBid || !holder ? '' : holder.playerId === player.playerId ? 'You' : holder.nickname;
       totalValue.textContent = it.myTotal || 0;
-      minValue.textContent = status === 'pending' ? '—' : minToLead;
+      totalValue.className = 'bid-card__number-value' + (it.myTotal ? ' bid-card__number-value--accent' : '');
 
-      amountInput.disabled = status === 'pending';
-      amountInput.classList.toggle('bid-row__amount--invalid', check.reason === 'cantAfford');
+      amountInput.disabled = !canBid;
+      amountInput.classList.toggle('bid-card__amount--invalid', check.reason === 'cantAfford');
+      minusButton.disabled = !canBid || !(amount > minBidToLead(it.currentBid, it.myTotal));
+      plusButton.disabled = !canBid || !(amount < player.coins);
+      for (const q of quickAmounts) q.node.disabled = !canBid;
       bidButton.disabled = !check.ok;
+      bidButton.textContent = (check.ok ? 'Bid ' + amount : pending ? 'Bid placed' : prefill === null ? 'Not enough coins' : 'Bid');
 
       let note = '';
-      if (check.reason === 'pending') note = bidNotes.pending;
-      else if (check.reason === 'cantAfford') note = bidNotes.cantAfford(player.coins);
-      else if (check.reason === 'tooLow') note = bidNotes.tooLow(minToLead);
+      if (pending) note = bidNotes.pending;
+      else if (prefill === null || check.reason === 'cantAfford') note = bidNotes.cantAfford(player.coins);
+      else if (check.reason === 'tooLow') note = bidNotes.tooLow;
       else if (check.reason === 'notWholeNumber' || check.reason === 'belowOne') note = bidNotes[check.reason];
       noteNode.textContent = note;
-      noteNode.className = 'bid-row__note' + (check.reason === 'cantAfford' ? ' bid-row__note--danger' : '');
+      noteNode.className = 'bid-card__note' + (prefill === null || check.reason === 'cantAfford' ? ' bid-card__note--danger' : '');
     }
 
-    amountInput.addEventListener('input', render);
+
+    function step(delta) {
+      const next = stepBid(Object.assign({ amount: amountInput.value, delta }, bidInputs()));
+      if (next === null) return;
+      amountInput.value = String(next);
+      edited = true;
+      render();
+    }
+
+    minusButton.addEventListener('click', () => step(-1));
+    plusButton.addEventListener('click', () => step(1));
+    for (const q of quickAmounts) q.node.addEventListener('click', () => step(q.delta));
+    amountInput.addEventListener('input', () => { edited = true; render(); });
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const { item: it, me: player } = state;
       const check = checkBid({ amount: amountInput.value, coins: player.coins, currentBid: it.currentBid, myTotal: it.myTotal, myBidThisRound: it.myBidThisRound });
       if (!check.ok || !onBid) return;
       const amount = Number(amountInput.value);
-      amountInput.value = '';
+      edited = false;
+      amountInput.blur();
       onBid(it, amount);
       render();
     });
@@ -682,7 +759,7 @@
   }
 
   const pure = {
-    roundDurationMs, formatClock, matchLengthLabel, minBidToLead, checkBid, bidStatus, roundsLeftLabel,
+    roundDurationMs, formatClock, matchLengthLabel, minBidToLead, stepBid, checkBid, bidStatus, roundsLeftLabel,
     initialOf, playerColor, niceMax,
   };
 

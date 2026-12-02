@@ -11,12 +11,16 @@
 <body>
   <div class="app">
     <div id="banner"></div>
-    <header class="app-header">
-      <a class="app-header__brand" href="index.html"><span class="app-header__logo"></span><span class="app-header__name">Bidwars</span></a>
-      <span id="meChip"></span>
-      <span class="app-header__spacer"></span>
-      <div class="app-header__group" id="hud" hidden></div>
-    </header>
+    <!-- Sticky top bar: coins stay in the top-right corner while scrolling (AC-22). -->
+    <div class="player-top">
+      <header class="app-header">
+        <a class="app-header__brand" href="index.html"><span class="app-header__logo"></span><span class="app-header__name">Bidwars</span></a>
+        <span id="meChip"></span>
+        <span class="app-header__spacer"></span>
+        <div class="app-header__group player-top__stats" id="hud" hidden></div>
+      </header>
+      <div class="player-top__timers" id="timers" hidden></div>
+    </div>
 
     <!-- Lobby: waiting room (US-6) -->
     <main class="center-page" id="waitingView" hidden>
@@ -32,7 +36,7 @@
       <div class="play">
         <section class="play__items">
           <h1 class="section-title">Bid on items <span class="section-title__note">Bids are sealed until the round ends</span></h1>
-          <div class="play__items" id="bidRows"></div>
+          <div class="play__list" id="bidRows"></div>
           <p class="empty-note" id="noItems" hidden>No items yet. One appears every round.</p>
         </section>
         <aside class="play__side">

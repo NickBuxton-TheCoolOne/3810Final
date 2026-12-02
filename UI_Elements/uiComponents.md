@@ -26,10 +26,10 @@ Notes:
 
 | Component | Shows / does | Data source | Spec ref |
 | --- | --- | --- | --- |
-| Coin count | Current coins; spend animation on an accepted bid; +income animation at each round end | `me.coins`, `PlaceBidResponse.coins`, `settings.roundCoinIncome` | US-7, AC-8b, AC-12 |
+| Coin count | Current coins, pinned in the top-right corner of a sticky top bar (AC-22); spend animation on an accepted bid; +income animation at each round end | `me.coins`, `PlaceBidResponse.coins`, `settings.roundCoinIncome` | US-7, AC-8b, AC-12 |
 | Score tally | Current score; points-won animation | `me.score` | US-5, AC-9 |
 | Round + match timers | Time left to bid this round, and in the match | `roundEndsAt`, `matchEndsAt` | §7 |
-| Item list with bid control | Each item: points, rounds left, current bid + holder, **my running total**, **minimum bid to take the lead** (`currentBid − myTotal + 1`), amount input + Bid button | `openItems[]` (`myTotal`, `myBidThisRound`) | AC-1, AC-1b |
+| Item list with bid control (bid cards, mobile-first) | Each item: points (largest text), boxed rounds left, current bid + holder and **my running total** as large numbers, and a quick-bid control: − / + stepper prefilled with the smallest bid that takes the lead (`currentBid − myTotal + 1`), +1 / +5 / Max chips, typing still allowed, full-width "Bid N" button. No separate "min to lead" figure. One column on phones, a grid on wider screens | `openItems[]` (`myTotal`, `myBidThisRound`) | AC-1, AC-1b, AC-22 |
 | Bid control rules | Bid button off when the amount is more than my coins, when it wouldn't beat the current bid, or when I've already bid on that item this round | `me.coins`, `myTotal`, `myBidThisRound` | AC-2, AC-3, AC-8c |
 | My current bids | Items with `myTotal > 0`, each tagged *Leading* / *Outbid* / *Pending this round* | `openItems[]` | AC-4 |
 | Bid rejected message | Toast for `409` / `422`: "not charged" | bid response | AC-2 |
