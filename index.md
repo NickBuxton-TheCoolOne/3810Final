@@ -46,6 +46,12 @@ Scripts are strictly ordered, never edited after they ship; add a new numbered f
 | --- | --- | --- |
 | ✅ | `workers/roundResolutionWorker.js` | BullMQ worker for the `roundResolution` queue — resolves rounds, scores items, pays income, ends matches |
 
+## `scripts/`
+
+| Status | Path | Purpose |
+| --- | --- | --- |
+| ✅ | `scripts/shareGame.js` | `npm run share`: starts the server, the worker and a Cloudflare quick tunnel, then prints the public link for players |
+
 ## `js/`
 
 | Status | Path | Purpose |
@@ -59,7 +65,7 @@ Scripts are strictly ordered, never edited after they ship; add a new numbered f
 | ✅ | `js/api/admin.js` | Admin routes: `listHosts`, `createHost`, `disableHost` |
 | ✅ | `js/api/leaderboard.js` | All-time leaderboard route |
 | ✅ | `js/api/matches.js` | Match routes (create, join, start, state, bid, end, results) |
-| ✅ | `js/TestingScripts/` | Jest route, RBAC, worker and OpenAPI contract tests — `admin`, `auth`, `authHooks`, `components` (frontend helpers), `e2e`, `healthz`, `leaderboard`, `matches`, `openapi`, `roundResolutionWorker` (`*.test.js`); `e2e.test.js` needs a running server and is skipped unless `E2E_BASE_URL` is set (`npm run test:e2e`); `openapi.test.js` checks every documented response against `openapi.yaml` (`npm run test:contract`) |
+| ✅ | `js/TestingScripts/` | Jest route, RBAC, worker and OpenAPI contract tests — `admin`, `auth`, `authHooks`, `components` (frontend helpers), `e2e`, `healthz`, `leaderboard`, `matches`, `openapi`, `roundResolutionWorker`, `shareGame` (`*.test.js`); `e2e.test.js` needs a running server and is skipped unless `E2E_BASE_URL` is set (`npm run test:e2e`); `openapi.test.js` checks every documented response against `openapi.yaml` (`npm run test:contract`) |
 
 ## `UI_Elements/`
 

@@ -37,6 +37,7 @@ Do NOT introduce unapproved frameworks, ORMs, or TypeScript without explicit app
 ├── db/
 │   └── migrations/            # Sequential, strict MS SQL Server .sql DDL scripts
 ├── workers/                   # Standalone BullMQ background worker processes
+├── scripts/                   # Developer tools run from npm (e.g. shareGame.js)
 ├── js/
 │   ├── server.js              # Fastify application bootstrap & plugin registration
 │   ├── config/                # Shared mssql connection pool & BullMQ/Redis setup

@@ -66,6 +66,7 @@ the project does not use `dotenv`.
 | `npm start` | Start the Fastify server (`js/server.js`) |
 | `npm run dev` | Start the server and restart on file changes |
 | `npm run worker` | Start the round-resolution BullMQ worker (needs SQL Server and Redis) |
+| `npm run share` | Start the server, the worker and a Cloudflare quick tunnel, then print the public `https://….trycloudflare.com` link players open (needs SQL Server, Redis and `cloudflared`; Ctrl+C stops all three) |
 | `npm run seed:admin -- <username>` | Create an admin account (prompts for the password) |
 | `npm test` | Run all Jest tests |
 | `npm run test:contract` | Run only the OpenAPI contract tests |
